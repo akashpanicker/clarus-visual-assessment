@@ -18,19 +18,30 @@
 
     <!-- Placeholder Image -->
     <div class="w-full max-w-5xl h-[60vh] bg-[#2a2d31] border border-[#3f434a] rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden mt-8">
-      <img src="assets/flowline_lateral_movement.png" class="w-full h-full object-cover" alt="Subsea Flowline" />
+      <img src="assets/flowline_lateral_movement.png" 
+           draggable="false"
+           [style.transform]="'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + zoomScale + ')'"
+           [style.cursor]="zoomScale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default'"
+           [class.transition-transform]="!isDragging"
+           class="w-full h-full object-cover select-none origin-center" 
+           (mousedown)="startPan($event)"
+           (mousemove)="pan($event)"
+           (mouseup)="endPan()"
+           (mouseleave)="endPan()"
+           (wheel)="handleWheel($event)"
+           alt="Subsea Flowline" />
       
       <!-- Zoom Controls Overlay -->
-      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[rgba(20,20,20,0.7)] backdrop-blur-sm p-1.5 rounded-lg border border-white/10 shadow-lg">
-        <button class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white">
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[rgba(20,20,20,0.7)] backdrop-blur-sm p-1.5 rounded-lg border border-white/10 shadow-lg z-10 pointer-events-auto">
+        <button (click)="zoomIn()" class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white" title="Zoom In">
           <lucide-icon name="zoom-in" [size]="18" [strokeWidth]="1.5"></lucide-icon>
         </button>
         <div class="w-px h-5 bg-white/20 mx-1"></div>
-        <button class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white">
+        <button (click)="zoomOut()" [disabled]="zoomScale <= 1" class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white disabled:opacity-40 disabled:cursor-not-allowed" title="Zoom Out">
           <lucide-icon name="zoom-out" [size]="18" [strokeWidth]="1.5"></lucide-icon>
         </button>
         <div class="w-px h-5 bg-white/20 mx-1"></div>
-        <button class="flex items-center gap-1.5 px-3 py-2 rounded-[6px] hover:bg-white/20 transition-colors text-white text-[12px] font-semibold">
+        <button (click)="resetZoom()" [disabled]="zoomScale === 1" class="flex items-center gap-1.5 px-3 py-2 rounded-[6px] hover:bg-white/20 transition-colors text-white text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
           <lucide-icon name="rotate-ccw" [size]="16" [strokeWidth]="1.5"></lucide-icon>
           Reset
         </button>
