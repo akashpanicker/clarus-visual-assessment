@@ -28,7 +28,7 @@ interface SubLocation {
   }
 })
 export class ComponentGalleryComponent {
-  viewType: 'external' | 'internal' = 'external';
+  viewType: 'external' | 'internal' | 'general' = 'external';
   selectedInternalPosition: string = 'All';
   
   isCategoryDropdownOpen = false;
@@ -120,7 +120,7 @@ export class ComponentGalleryComponent {
     private uploadModalService: UploadModalService
   ) {}
 
-  setViewType(type: 'external' | 'internal') {
+  setViewType(type: 'external' | 'internal' | 'general') {
     this.viewType = type;
   }
 

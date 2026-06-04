@@ -21,27 +21,27 @@
       <div class="bg-white border border-[#dfdfdf] rounded-[8px] p-4 shadow-sm">
         <div class="grid grid-cols-3 gap-x-12 gap-y-3">
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Component:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Component:</span>
             <span class="text-[13px] font-semibold text-[#0a2440]">CA-AWP-01</span>
           </div>
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Total Photos:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Total Photos:</span>
             <span class="text-[13px] font-semibold text-[#0a2440]">24 External | 13 Internal</span>
           </div>
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Type:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Type:</span>
             <span class="text-[13px] font-semibold text-[#0a2440]">Flowline</span>
           </div>
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Locations:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Locations:</span>
             <span class="text-[13px] font-semibold text-[#0a2440]">4 External | 4 Clock Positions</span>
           </div>
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Last Updated:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Last Updated:</span>
             <span class="text-[13px] font-semibold text-[#0a2440]">03/15/2026</span>
           </div>
           <div class="flex items-center">
-            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Linked Anomalies:</span>
+            <span class="text-[13px] text-[#6c757d] min-w-[120px]">Linked Anomalies:</span>
             <div class="flex items-center gap-2">
               <span class="text-[13px] font-semibold text-[#0a2440]">2</span>
             </div>
@@ -54,6 +54,10 @@
     <div class="px-5 py-3 flex items-center justify-between bg-[#f8f9fa]">
       <!-- View Type Toggle -->
       <div class="flex items-center bg-[#e9ecef] rounded-[6px] p-1">
+        <button (click)="setViewType('general')" [class]="'px-4 py-1.5 text-[13px] font-semibold rounded-[4px] transition-colors duration-200 ' + 
+            (viewType === 'general' ? 'bg-white text-[#0861D9] shadow-sm' : 'text-[#6c757d] hover:text-[#0a2440]')">
+          General
+        </button>
         <button (click)="setViewType('external')" [class]="'px-4 py-1.5 text-[13px] font-semibold rounded-[4px] transition-colors duration-200 ' + 
             (viewType === 'external' ? 'bg-white text-[#0861D9] shadow-sm' : 'text-[#6c757d] hover:text-[#0a2440]')">
           External View
@@ -109,6 +113,27 @@
 
   <!-- Main Scrollable Content -->
   <div class="px-5 pb-24 space-y-2">
+    <!-- GENERAL VIEW -->
+    <ng-container *ngIf="viewType === 'general'">
+      <div class="py-8">
+        <!-- Main Empty State Header -->
+        <div class="flex flex-col items-center justify-center text-center p-8 bg-white border border-[#dfdfdf] rounded-[8px] shadow-sm">
+          <div class="w-14 h-14 rounded-full bg-[#f0f7ff] flex items-center justify-center mb-3">
+            <lucide-icon name="image" [size]="28" color="#0861D9" [strokeWidth]="1.5"></lucide-icon>
+          </div>
+          <h3 class="text-[16px] font-semibold text-[#0a2440]">No General Photos Uploaded</h3>
+          <p class="text-[13px] text-[#6c757d] max-w-[480px] mt-1 mb-4 leading-relaxed">
+            General purpose photos (including full equipment overviews, surrounding seabed, ROV approach shots, installation, and nameplate/label close-ups) will appear here once uploaded to the system.
+          </p>
+          <button (click)="openUploadModal('General')"
+            class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white text-[13px] font-semibold transition-colors shadow-sm">
+            <lucide-icon name="upload" [size]="15" [strokeWidth]="2"></lucide-icon>
+            Upload General Photos
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
     <!-- EXTERNAL VIEW -->
     <ng-container *ngIf="viewType === 'external'">
       <div *ngFor="let location of subLocations; let i = index" class="space-y-4 pt-4"
