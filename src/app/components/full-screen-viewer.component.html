@@ -1,0 +1,137 @@
+<div *ngIf="photoId" class="fixed inset-0 z-50 flex flex-col bg-[rgba(0,0,0,0.9)] text-white">
+  <!-- Top Bar -->
+  <div class="absolute top-0 left-0 right-0 p-4 flex justify-end z-10 pointer-events-none">
+    <button 
+      (click)="close()"
+      class="pointer-events-auto p-2 rounded-full hover:bg-white/10 transition-colors text-white"
+      title="Close (Esc)"
+    >
+      <lucide-icon name="x" [size]="28" [strokeWidth]="1.5"></lucide-icon>
+    </button>
+  </div>
+
+  <!-- Image Viewer Area -->
+  <div [class]="'flex-1 relative flex flex-col items-center justify-center p-8 transition-all duration-300 ' + (metadataCollapsed ? 'pb-8' : 'pb-0')">
+    <p class="absolute top-8 text-[#a0aab2] text-[13px] font-medium tracking-wide">
+      Scroll to zoom • Drag to pan
+    </p>
+
+    <!-- Placeholder Image -->
+    <div class="w-full max-w-5xl h-[60vh] bg-[#2a2d31] border border-[#3f434a] rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden mt-8">
+      <img src="assets/flowline_lateral_movement.png" class="w-full h-full object-cover" alt="Subsea Flowline" />
+      
+      <!-- Zoom Controls Overlay -->
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[rgba(20,20,20,0.7)] backdrop-blur-sm p-1.5 rounded-lg border border-white/10 shadow-lg">
+        <button class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white">
+          <lucide-icon name="zoom-in" [size]="18" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <div class="w-px h-5 bg-white/20 mx-1"></div>
+        <button class="flex items-center justify-center p-2 rounded-[6px] hover:bg-white/20 transition-colors text-white">
+          <lucide-icon name="zoom-out" [size]="18" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <div class="w-px h-5 bg-white/20 mx-1"></div>
+        <button class="flex items-center gap-1.5 px-3 py-2 rounded-[6px] hover:bg-white/20 transition-colors text-white text-[12px] font-semibold">
+          <lucide-icon name="rotate-ccw" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata Panel -->
+  <div 
+    [class]="'bg-white text-[#0a2440] rounded-t-xl transition-all duration-300 ease-in-out relative ' + (metadataCollapsed ? 'translate-y-[calc(100%-40px)]' : 'translate-y-0')"
+  >
+    <div 
+      class="absolute -top-4 left-0 right-0 h-4 cursor-pointer"
+      (click)="toggleMetadata()"
+    ></div>
+    
+    <!-- Toggle Collapse Button -->
+    <div class="flex justify-between items-center px-6 py-2.5 border-b border-[#dfdfdf] cursor-pointer" (click)="toggleMetadata()">
+      <span class="text-[13px] font-semibold text-[#6c757d]">Photo Details</span>
+      <button class="p-1 hover:bg-gray-100 rounded transition-colors text-[#6c757d]">
+        <lucide-icon *ngIf="metadataCollapsed" name="chevron-up" [size]="18"></lucide-icon>
+        <lucide-icon *ngIf="!metadataCollapsed" name="chevron-down" [size]="18"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Panel Content -->
+    <div class="px-6 py-5 pb-6">
+      <div class="grid grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <!-- Left Column -->
+        <div class="space-y-4">
+          <div class="grid grid-cols-[100px_1fr] gap-2 text-[13px]">
+            <span class="text-[#6c757d] font-medium">Component:</span>
+            <span class="font-semibold text-[#0a2440]">CA-AWP-01</span>
+            
+            <span class="text-[#6c757d] font-medium mt-1">Date:</span>
+            <span class="font-semibold text-[#0a2440] mt-1">09/14/2018</span>
+            
+            <span class="text-[#6c757d] font-medium mt-1">Inspector:</span>
+            <span class="font-semibold text-[#0a2440] mt-1">J. Smith</span>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-4">
+          <div class="grid grid-cols-[100px_1fr] gap-2 text-[13px]">
+            <span class="text-[#6c757d] font-medium">Sub-Location:</span>
+            <span class="font-semibold text-[#0a2440]">{{ subLocation }}</span>
+            
+            <span class="text-[#6c757d] font-medium mt-1">Campaign:</span>
+            <span class="font-semibold text-[#0a2440] mt-1">2018 GVI</span>
+            
+            <span class="text-[#6c757d] font-medium mt-1">Category:</span>
+            <span class="font-semibold text-[#0a2440] mt-1">Feature</span>
+          </div>
+        </div>
+
+        <!-- Full Width Info -->
+        <div class="col-span-2 space-y-4 pt-4 border-t border-[#dfdfdf]">
+          <div class="flex items-center text-[13px]">
+            <span class="text-[#6c757d] font-medium w-[100px]">Anomaly:</span>
+            <button class="flex items-center gap-1 font-semibold text-[#0861D9] hover:underline">
+              FL-ANM-003 <lucide-icon name="external-link" [size]="14"></lucide-icon>
+            </button>
+          </div>
+          
+          <div class="flex flex-col gap-1.5 text-[13px]">
+            <span class="text-[#6c757d] font-medium">Description:</span>
+            <p class="text-[#0a2440] leading-relaxed max-w-3xl">
+              A GVI conducted during 2018 indicates potential additional lateral movement from the 2015 position.
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-3 pt-2">
+            <button class="flex items-center gap-1.5 px-3 py-1.5 border border-[#dfdfdf] rounded-[6px] text-[12px] font-semibold text-[#0a2440] hover:bg-gray-50 transition-colors">
+              <lucide-icon name="download" [size]="14"></lucide-icon>
+              Download PNG
+            </button>
+            <button class="flex items-center gap-1.5 px-3 py-1.5 border border-[#dfdfdf] rounded-[6px] text-[12px] font-semibold text-[#0a2440] hover:bg-gray-50 transition-colors">
+              <lucide-icon name="download" [size]="14"></lucide-icon>
+              Download JPEG
+            </button>
+            <button class="flex items-center gap-1.5 px-3 py-1.5 border border-[#dfdfdf] rounded-[6px] text-[12px] font-semibold text-[#0a2440] hover:bg-gray-50 transition-colors">
+              <lucide-icon name="external-link" [size]="14"></lucide-icon>
+              View Anomaly
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Row -->
+      <div class="flex items-center justify-between mt-6 max-w-4xl mx-auto pt-4 border-t border-[#dfdfdf]">
+        <button class="flex items-center gap-2 px-3 py-2 text-[13px] font-semibold text-[#0a2440] hover:bg-gray-100 rounded-[6px] transition-colors">
+          <lucide-icon name="chevron-left" [size]="16"></lucide-icon>
+          Previous Photo
+        </button>
+        <button class="flex items-center gap-2 px-3 py-2 text-[13px] font-semibold text-[#0a2440] hover:bg-gray-100 rounded-[6px] transition-colors">
+          Next Photo
+          <lucide-icon name="chevron-right" [size]="16"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

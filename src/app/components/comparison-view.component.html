@@ -1,0 +1,218 @@
+<!-- Page Header -->
+<div class="flex items-center px-5 py-4 bg-white border-b border-[#dfdfdf] shrink-0">
+  
+  <!-- Left: Title -->
+  <div class="flex items-center gap-3 flex-1">
+    <button
+      (click)="onBack()"
+      class="p-1.5 rounded-[6px] hover:bg-gray-50 transition-colors"
+    >
+      <lucide-icon name="arrow-left" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
+    </button>
+    <h1 class="text-[20px] font-semibold text-[#0a2440] whitespace-nowrap">
+      Comparison ({{ photos.length }} Photos)
+    </h1>
+  </div>
+
+  <!-- Center: View Mode Toggle -->
+  <div class="flex items-center gap-1 bg-[#f1f3f5] p-1 rounded-[6px] border border-[#dfdfdf] shrink-0">
+    <button
+      (click)="setViewMode('side-by-side')"
+      [class]="'flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12px] font-semibold transition-all ' + 
+        (viewMode === 'side-by-side' ? 'bg-white text-[#0861D9] shadow-sm' : 'text-[#6c757d] hover:text-[#0a2440]')"
+    >
+      <lucide-icon name="columns" [size]="14"></lucide-icon>
+      Side by Side
+    </button>
+    <button
+      (click)="setViewMode('overlay')"
+      [disabled]="photos.length !== 2"
+      [title]="photos.length !== 2 ? 'Overlay is only available when exactly 2 photos are selected' : ''"
+      [class]="'flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12px] font-semibold transition-all ' + 
+        (viewMode === 'overlay' ? 'bg-white text-[#0861D9] shadow-sm' : 
+        (photos.length !== 2 ? 'text-[#adb5bd] cursor-not-allowed' : 'text-[#6c757d] hover:text-[#0a2440]'))"
+    >
+      <lucide-icon name="layers" [size]="14"></lucide-icon>
+      Overlay
+    </button>
+    <button
+      (click)="setViewMode('slider')"
+      [disabled]="photos.length !== 2"
+      [title]="photos.length !== 2 ? 'Slider is only available when exactly 2 photos are selected' : ''"
+      [class]="'flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12px] font-semibold transition-all ' + 
+        (viewMode === 'slider' ? 'bg-white text-[#0861D9] shadow-sm' : 
+        (photos.length !== 2 ? 'text-[#adb5bd] cursor-not-allowed' : 'text-[#6c757d] hover:text-[#0a2440]'))"
+    >
+      <lucide-icon name="split-square-horizontal" [size]="14"></lucide-icon>
+      Slider
+    </button>
+  </div>
+
+  <!-- Right: Sync Zoom Toggle -->
+  <div class="flex items-center justify-end gap-3 flex-1">
+    <span class="text-[13px] font-semibold text-[#0a2440]">Sync Zoom</span>
+    <button
+      (click)="toggleSyncZoom()"
+      [class]="'relative w-10 h-6 rounded-full transition-colors ' + (syncZoom ? 'bg-[#0861D9]' : 'bg-[#cecece]')"
+    >
+      <div 
+        [class]="'absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200 ' + (syncZoom ? 'translate-x-4' : 'translate-x-0')"
+      ></div>
+    </button>
+  </div>
+</div>
+
+<!-- Comparison Area -->
+<div class="flex-1 overflow-hidden p-5 pt-0">
+  <div *ngIf="viewMode === 'side-by-side'" class="grid gap-5 h-full pt-4"
+       [ngClass]="{
+         'grid-cols-2': photos.length <= 2,
+         'grid-cols-3': photos.length === 3,
+         'grid-cols-4': photos.length >= 4
+       }">
+    
+    <!-- Dynamic Panels -->
+    <div *ngFor="let photo of photos" class="flex-1 flex flex-col bg-white border border-[#dfdfdf] rounded-[8px] overflow-hidden shadow-sm">
+      <!-- Image Area Wrapper -->
+      <div class="relative flex-1 bg-[#e5e7eb] flex flex-col overflow-hidden group">
+        <!-- Scrollable Image Container -->
+        <div #scrollContainer class="flex-1 overflow-auto cursor-pointer" (click)="onViewPhoto(photo.id)" (wheel)="onWheel($event, photo.id, scrollContainer)">
+          <img *ngIf="photo.imageUrl" [src]="photo.imageUrl" class="object-cover" [ngStyle]="getPhotoStyle(photo.id)">
+          <div *ngIf="!photo.imageUrl" class="absolute inset-0 flex items-center justify-center text-[#6c757d]">Image Placeholder {{ photo.id }}</div>
+        </div>
+        
+        <!-- Zoom Controls Overlay -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/90 backdrop-blur-sm p-1 rounded-md border border-[#dfdfdf] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity" (click)="$event.stopPropagation()">
+          <button (click)="onZoomIn($event, photo.id, scrollContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+            <lucide-icon name="zoom-in" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+          </button>
+          <button (click)="onZoomOut($event, photo.id, scrollContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+            <lucide-icon name="zoom-out" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+          </button>
+          <div class="w-px h-4 bg-[#dfdfdf] mx-1"></div>
+          <button (click)="onViewPhoto(photo.id)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+            <lucide-icon name="maximize-2" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Metadata -->
+      <div class="p-4 border-t border-[#dfdfdf] shrink-0">
+        <div class="flex items-center gap-2 text-[13px] text-[#0a2440] font-semibold mb-3">
+          <lucide-icon name="calendar" [size]="16" class="text-[#6c757d]"></lucide-icon>
+          {{ photo.date }}
+        </div>
+        
+        <div class="grid grid-cols-1 gap-y-2 mb-4 text-[12px]">
+          <div class="text-[#6c757d]"><span class="font-semibold">Campaign:</span> {{ photo.campaign }}</div>
+          <div class="text-[#6c757d]"><span class="font-semibold">Inspector:</span> {{ photo.inspector }}</div>
+        </div>
+        
+        <div class="flex items-center gap-3 pt-3 border-t border-[#dfdfdf]">
+          <button class="flex items-center gap-1.5 px-3 py-1.5 border border-[#dfdfdf] rounded-[6px] text-[12px] font-semibold text-[#0a2440] hover:bg-gray-50 transition-colors w-full justify-center">
+            <lucide-icon name="download" [size]="14"></lucide-icon>
+            Download
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Mode -->
+  <div *ngIf="viewMode === 'overlay'" class="h-full pt-4 flex flex-col bg-white border border-[#dfdfdf] rounded-[8px] overflow-hidden shadow-sm">
+    <div class="relative flex-1 bg-[#e5e7eb] flex flex-col overflow-hidden group">
+      
+      <!-- Scrollable Container -->
+      <div #scrollContainer class="relative flex-1 overflow-auto cursor-crosshair" (wheel)="onWheel($event, photos[0].id, scrollContainer)">
+        
+        <!-- Base Image (Index 0) -->
+        <img *ngIf="photos.length > 0 && photos[0].imageUrl" [src]="photos[0].imageUrl" class="object-cover" [ngStyle]="getPhotoStyle(photos[0].id)">
+        
+        <!-- Overlay Images -->
+        <img *ngFor="let photo of photos | slice:1" 
+             [src]="photo.imageUrl" 
+             class="absolute top-0 left-0 object-cover z-10 mix-blend-normal pointer-events-none"
+             [style.opacity]="overlayOpacity / 100"
+             [ngStyle]="getPhotoStyle(photos[0].id)">
+      </div>
+      
+      <!-- Opacity Slider -->
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg border border-[#dfdfdf] shadow-sm w-64 z-20 pointer-events-auto">
+        <span class="text-[12px] font-semibold text-[#6c757d]">0%</span>
+        <input 
+          type="range" min="0" max="100" [value]="overlayOpacity" (input)="onOpacityChange($event)" class="flex-1 accent-[#0861D9]" />
+        <span class="text-[12px] font-semibold text-[#6c757d]">100%</span>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/90 backdrop-blur-sm p-1 rounded-md border border-[#dfdfdf] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-auto" *ngIf="photos.length > 0">
+        <button (click)="onZoomIn($event, photos[0].id, scrollContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="zoom-in" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <button (click)="onZoomOut($event, photos[0].id, scrollContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="zoom-out" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <div class="w-px h-4 bg-[#dfdfdf] mx-1"></div>
+        <button (click)="onViewPhoto(photos[0].id)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="maximize-2" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slider Mode -->
+  <div *ngIf="viewMode === 'slider' && photos.length === 2" class="h-full pt-4 flex flex-col bg-white border border-[#dfdfdf] rounded-[8px] overflow-hidden shadow-sm">
+    <div #sliderContainer class="relative flex-1 flex overflow-hidden group bg-[#e5e7eb]">
+      
+      <!-- Image 1 (Left) -->
+      <div 
+        class="absolute inset-0 flex items-center justify-center overflow-hidden"
+        [style.clip-path]="'inset(0 calc(100% - ' + sliderPosition + '%) 0 0)'"
+      >
+        <img *ngIf="photos[0].imageUrl" [src]="photos[0].imageUrl" class="w-full h-full object-cover" [ngStyle]="getPhotoStyle(photos[0].id)">
+      </div>
+
+      <!-- Image 2 (Right) -->
+      <div 
+        class="absolute inset-0 flex items-center justify-center overflow-hidden"
+        [style.clip-path]="'inset(0 0 0 ' + sliderPosition + '%)'"
+      >
+        <img *ngIf="photos[1].imageUrl" [src]="photos[1].imageUrl" class="w-full h-full object-cover" [ngStyle]="getPhotoStyle(photos[1].id)">
+      </div>
+
+      <!-- Divider Line & Handle -->
+      <div 
+        class="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize hover:bg-[#0861D9] transition-colors z-10 pointer-events-none"
+        [style.left]="'calc(' + sliderPosition + '% - 2px)'"
+      >
+        <div class="absolute top-1/2 -translate-y-1/2 -left-3 w-7 h-7 bg-white rounded-full shadow-md border border-[#dfdfdf] flex items-center justify-center">
+          <lucide-icon name="split-square-horizontal" [size]="14" class="text-[#0861D9]"></lucide-icon>
+        </div>
+      </div>
+
+      <!-- Invisible slider for interaction -->
+      <input 
+        type="range" 
+        min="0" 
+        max="100" 
+        [value]="sliderPosition"
+        (input)="onSliderChange($event)"
+        class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20 m-0 p-0"
+      />
+      
+      <!-- Zoom Controls -->
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/90 backdrop-blur-sm p-1 rounded-md border border-[#dfdfdf] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-30 pointer-events-auto">
+        <button (click)="onZoomIn($event, photos[0].id, sliderContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="zoom-in" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <button (click)="onZoomOut($event, photos[0].id, sliderContainer)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="zoom-out" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <div class="w-px h-4 bg-[#dfdfdf] mx-1"></div>
+        <button (click)="onViewPhoto(photos[0].id)" class="p-1.5 rounded-[4px] hover:bg-gray-100 text-[#505258] transition-colors">
+          <lucide-icon name="maximize-2" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

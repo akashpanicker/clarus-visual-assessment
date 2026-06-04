@@ -1,0 +1,311 @@
+<div class="flex-1 overflow-y-auto bg-[#f8f9fa] w-full relative">
+  <!-- Top Container -->
+  <div class="bg-[#f8f9fa] border-b border-[#dfdfdf]">
+    <!-- Page Header -->
+    <div class="flex items-center justify-between px-5 py-4 bg-white border-b border-[#dfdfdf]">
+      <div class="flex items-center gap-3">
+        <button class="p-1.5 rounded-[6px] hover:bg-gray-50 transition-colors">
+          <lucide-icon name="arrow-left" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+        <h1 class="text-[20px] font-semibold text-[#0a2440]">CA-AWP-01</h1>
+      </div>
+      <button (click)="openUploadModal()"
+        class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white transition-colors">
+        <lucide-icon name="upload" [size]="16" [strokeWidth]="1.5"></lucide-icon>
+        <span class="text-[13px] font-semibold">Upload Photos</span>
+      </button>
+    </div>
+
+    <!-- Component Summary Card -->
+    <div class="px-5 pt-4 pb-1 bg-[#f8f9fa]">
+      <div class="bg-white border border-[#dfdfdf] rounded-[8px] p-4 shadow-sm">
+        <div class="grid grid-cols-3 gap-x-12 gap-y-3">
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Component:</span>
+            <span class="text-[13px] font-semibold text-[#0a2440]">CA-AWP-01</span>
+          </div>
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Total Photos:</span>
+            <span class="text-[13px] font-semibold text-[#0a2440]">24 External | 13 Internal</span>
+          </div>
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Type:</span>
+            <span class="text-[13px] font-semibold text-[#0a2440]">Flowline</span>
+          </div>
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Locations:</span>
+            <span class="text-[13px] font-semibold text-[#0a2440]">4 External | 4 Clock Positions</span>
+          </div>
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Last Updated:</span>
+            <span class="text-[13px] font-semibold text-[#0a2440]">03/15/2026</span>
+          </div>
+          <div class="flex items-center">
+            <span class="text-[13px] text-[#6c757d] min-w-[140px]">Linked Anomalies:</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[13px] font-semibold text-[#0a2440]">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Toggle & Filter Bar -->
+    <div class="px-5 py-3 flex items-center justify-between bg-[#f8f9fa]">
+      <!-- View Type Toggle -->
+      <div class="flex items-center bg-[#e9ecef] rounded-[6px] p-1">
+        <button (click)="setViewType('external')" [class]="'px-4 py-1.5 text-[13px] font-semibold rounded-[4px] transition-colors duration-200 ' + 
+            (viewType === 'external' ? 'bg-white text-[#0861D9] shadow-sm' : 'text-[#6c757d] hover:text-[#0a2440]')">
+          External View
+        </button>
+        <button (click)="setViewType('internal')" [class]="'px-4 py-1.5 text-[13px] font-semibold rounded-[4px] transition-colors duration-200 ' + 
+            (viewType === 'internal' ? 'bg-white text-[#0861D9] shadow-sm' : 'text-[#6c757d] hover:text-[#0a2440]')">
+          Internal View (3D)
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex items-center gap-3">
+        <select *ngIf="viewType === 'internal'" #posFilter (change)="selectedInternalPosition = posFilter.value"
+          class="px-3 py-1.5 text-[13px] border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]">
+          <option value="All">Position</option>
+          <option value="All">All Positions</option>
+          <option value="12 O'Clock">12 O'Clock</option>
+          <option value="3 O'Clock">3 O'Clock</option>
+          <option value="6 O'Clock">6 O'Clock</option>
+          <option value="9 O'Clock">9 O'Clock</option>
+        </select>
+        <!-- Custom Category Dropdown -->
+        <div class="relative z-40">
+          <button (click)="isCategoryDropdownOpen = !isCategoryDropdownOpen"
+            class="flex items-center gap-2 px-3 py-1.5 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]">
+            {{ selectedCategory }}
+            <lucide-icon name="chevron-down" [size]="14" class="text-[#6c757d]"></lucide-icon>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div *ngIf="isCategoryDropdownOpen"
+            class="absolute top-full right-0 mt-1.5 w-40 bg-white border border-[#dfdfdf] rounded-[8px] shadow-lg py-1 z-50">
+            <button *ngFor="let cat of categories" (click)="selectCategory(cat)"
+              class="w-full text-left px-4 py-2 text-[13px] text-[#0a2440] hover:bg-[#f8f9fa] transition-colors flex items-center justify-between">
+              {{ cat }}
+              <lucide-icon *ngIf="selectedCategory === cat" name="check" [size]="14"
+                class="text-[#0861D9]"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- Invisible Backdrop to close -->
+          <div *ngIf="isCategoryDropdownOpen" (click)="isCategoryDropdownOpen = false" class="fixed inset-0 z-40"></div>
+        </div>
+        
+        <!-- View Anomalies Button -->
+        <button class="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold border border-[#dfdfdf] rounded-[6px] bg-white text-[#0861D9] hover:bg-gray-50 hover:border-[#cecece] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]">
+          View Anomalies
+          <lucide-icon name="arrow-right" [size]="14"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Scrollable Content -->
+  <div class="px-5 pb-24 space-y-2">
+    <!-- EXTERNAL VIEW -->
+    <ng-container *ngIf="viewType === 'external'">
+      <div *ngFor="let location of subLocations; let i = index" class="space-y-4 pt-4"
+        [ngClass]="{'border-t border-[#dfdfdf]': i > 0}">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between border-l-[3px] border-l-[#0861D9] pl-3">
+          <div class="flex items-center gap-2">
+            <lucide-icon name="map-pin" [size]="16" color="#0861D9" [strokeWidth]="1.5"></lucide-icon>
+            <span class="text-[16px] font-semibold text-[#0a2440]">
+              {{ location.name }}
+            </span>
+            <span class="text-[14px] text-[#6c757d]">
+              ({{ location.photos.length }} photos)
+            </span>
+            <span *ngIf="getSelectionCountForLocation(location) > 0"
+              class="text-[13px] font-semibold text-[#0861D9] ml-2 flex items-center gap-1">
+              • {{ getSelectionCountForLocation(location) }} selected
+            </span>
+          </div>
+          <button (click)="onNavigateToTimeline(location.name)"
+            class="flex items-center gap-1 text-[13px] font-semibold text-[#0861D9] hover:text-[#0654c2] hover:underline transition-colors">
+            View Details
+            <lucide-icon name="arrow-right" [size]="16" [strokeWidth]="2"></lucide-icon>
+          </button>
+        </div>
+
+        <!-- Photo Cards Horizontal Scroll -->
+        <div class="flex gap-4 overflow-x-auto pb-4 pt-1 px-1 -mx-1">
+          <ng-container *ngFor="let photo of location.photos">
+            <ng-container
+              *ngTemplateOutlet="photoCardTemplate; context: { photo: photo, location: location }"></ng-container>
+          </ng-container>
+
+
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- INTERNAL VIEW -->
+    <ng-container *ngIf="viewType === 'internal'">
+      <!-- Empty State -->
+      <div *ngIf="getFilteredInternalLocations().length === 0"
+        class="flex flex-col items-center justify-center py-20 px-5 text-center fade-in">
+        <div
+          class="w-16 h-16 rounded-full bg-white shadow-sm border border-[#e2e8f0] flex items-center justify-center mb-4">
+          <lucide-icon name="camera" [size]="32" color="#9ca3af" [strokeWidth]="1.5"></lucide-icon>
+        </div>
+        <h3 class="text-[18px] font-semibold text-[#0a2440] mb-2">No internal photos available</h3>
+        <p class="text-[14px] text-[#6c757d] max-w-[300px] mb-6">Internal inspection photos will appear here when
+          uploaded.</p>
+        <button (click)="openUploadModal()"
+          class="px-5 py-2.5 bg-white border border-[#dfdfdf] rounded-[6px] text-[13px] font-semibold text-[#0a2440] hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-sm">
+          <lucide-icon name="upload" [size]="16" [strokeWidth]="2"></lucide-icon>
+          Upload Internal Photos
+        </button>
+      </div>
+
+      <!-- Internal Sections -->
+      <div *ngFor="let location of getFilteredInternalLocations(); let i = index"
+        [id]="'pos-' + location.name.split(' ')[0]" class="space-y-4 pt-4"
+        [ngClass]="{'border-t border-[#dfdfdf]': i > 0}">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between border-l-[3px] border-l-[#0861D9] pl-3">
+          <div class="flex items-center gap-2">
+            <lucide-icon name="map-pin" [size]="16" color="#0861D9" [strokeWidth]="1.5"></lucide-icon>
+            <span class="text-[16px] font-semibold text-[#0a2440]">
+              {{ location.name }}
+            </span>
+            <span class="text-[14px] text-[#6c757d]">
+              ({{ location.photos.length }} photos)
+            </span>
+            <span *ngIf="getSelectionCountForLocation(location) > 0"
+              class="text-[13px] font-semibold text-[#0861D9] ml-2 flex items-center gap-1">
+              • {{ getSelectionCountForLocation(location) }} selected
+            </span>
+          </div>
+          <button (click)="onNavigateToTimeline(location.name)"
+            class="flex items-center gap-1 text-[13px] font-semibold text-[#0861D9] hover:text-[#0654c2] hover:underline transition-colors">
+            View Details
+            <lucide-icon name="arrow-right" [size]="16" [strokeWidth]="2"></lucide-icon>
+          </button>
+        </div>
+
+        <!-- Photo Cards Horizontal Scroll -->
+        <div class="flex gap-4 overflow-x-auto pb-4 pt-1 px-1 -mx-1">
+          <ng-container *ngFor="let photo of location.photos">
+            <ng-container
+              *ngTemplateOutlet="photoCardTemplate; context: { photo: photo, location: location }"></ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Floating Compare Bar -->
+  <div *ngIf="selectedPhotoIds.size > 0"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-transform duration-300 transform translate-y-0 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-[12px]">
+    <div
+      class="bg-white rounded-[12px] border border-[#dfdfdf] py-3 px-6 flex items-center gap-6 min-w-[400px] max-w-[600px] w-max">
+
+      <!-- Thumbnails -->
+      <div class="flex items-center -space-x-3">
+        <ng-container *ngFor="let photo of selectedPhotos | slice:0:4; let i = index">
+          <div
+            class="w-10 h-10 rounded-full border-2 border-white overflow-hidden bg-gray-200 shadow-sm relative z-[{{4-i}}]">
+            <img *ngIf="photo.imageUrl" [src]="photo.imageUrl" class="w-full h-full object-cover">
+          </div>
+        </ng-container>
+        <div *ngIf="selectedPhotoIds.size > 4"
+          class="w-10 h-10 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[11px] font-bold text-[#6c757d] shadow-sm relative z-0">
+          +{{selectedPhotoIds.size - 4}}
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="text-[14px] font-semibold text-[#0a2440] flex-1 whitespace-nowrap">
+        <span *ngIf="selectedPhotoIds.size >= 2">{{ selectedPhotoIds.size }} photos selected</span>
+        <span *ngIf="selectedPhotoIds.size === 1" class="flex flex-col">
+          <span>1 photo selected</span>
+          <span class="text-[12px] text-[#6c757d] font-normal">Select 1 more to compare</span>
+        </span>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-4 border-l border-[#dfdfdf] pl-6">
+        <button (click)="clearSelection()"
+          class="text-[13px] font-semibold text-[#6c757d] hover:text-[#0a2440] transition-colors">
+          Clear All
+        </button>
+        <button (click)="onCompareSelected()" [disabled]="selectedPhotoIds.size < 2"
+          [class]="'px-5 py-2.5 rounded-[6px] text-[13px] font-semibold transition-colors shadow-sm ' + 
+          (selectedPhotoIds.size >= 2 ? 'bg-[#0861D9] text-white hover:bg-[#0654c2]' : 'bg-gray-100 text-[#9ca3af] cursor-not-allowed')">
+          Compare ({{ selectedPhotoIds.size }})
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reusable Photo Card Template -->
+<ng-template #photoCardTemplate let-photo="photo" let-location="location">
+  <div
+    class="shrink-0 w-[250px] h-[230px] bg-white rounded-[8px] overflow-hidden cursor-pointer group flex flex-col relative transition-all duration-200"
+    [ngClass]="{
+         'border-2 border-[#0861D9] shadow-sm': isPhotoSelected(photo.id),
+         'border border-[#e0e0e0] hover:shadow-[0_4px_12px_rgb(0,0,0,0.08)] hover:scale-[1.02] hover:-translate-y-0.5': !isPhotoSelected(photo.id)
+       }">
+
+
+
+    <!-- Checkbox Overlay -->
+    <div class="absolute top-2 left-2 z-30 transition-opacity duration-150"
+      [ngClass]="{'opacity-100': isPhotoSelected(photo.id) || hasSelectedPhotos, 'opacity-0 group-hover:opacity-100': !hasSelectedPhotos && !isPhotoSelected(photo.id)}">
+      <button (click)="toggleSelection($event, photo)"
+        class="hover:scale-105 transition-transform flex items-center justify-center">
+        <div *ngIf="!isPhotoSelected(photo.id)"
+          class="w-5 h-5 rounded-[4px] border-[1.5px] border-white/80 bg-black/20 backdrop-blur-sm shadow-sm hover:border-white">
+        </div>
+        <div *ngIf="isPhotoSelected(photo.id)"
+          class="w-5 h-5 rounded-[4px] bg-[#0861D9] flex items-center justify-center shadow-sm">
+          <lucide-icon name="check" [size]="14" color="white" [strokeWidth]="3.5"></lucide-icon>
+        </div>
+      </button>
+    </div>
+
+
+
+    <!-- Image Area -->
+    <div class="relative w-full aspect-[16/10] bg-[#e5e7eb] overflow-hidden"
+      (click)="onViewPhoto(photo.id, location.name)">
+      <img *ngIf="photo.imageUrl" [src]="photo.imageUrl"
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        alt="Component Photo" />
+
+      <!-- Blue tint overlay for selected -->
+      <div *ngIf="isPhotoSelected(photo.id)" class="absolute inset-0 bg-[#0861D9]/15 z-10 pointer-events-none"></div>
+
+      <!-- Hover Overlay -->
+      <div
+        class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-4 z-20">
+        <button class="p-2 bg-white/20 hover:bg-white/40 rounded-full text-white backdrop-blur-sm transition-colors"
+          (click)="$event.stopPropagation(); onViewPhoto(photo.id, location.name)">
+          <lucide-icon name="zoom-in" [size]="18" [strokeWidth]="2"></lucide-icon>
+        </button>
+        <button class="p-2 bg-white/20 hover:bg-white/40 rounded-full text-white backdrop-blur-sm transition-colors"
+          (click)="$event.stopPropagation()">
+          <lucide-icon name="download" [size]="18" [strokeWidth]="2"></lucide-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Metadata -->
+    <div class="p-3 pl-4 flex-1 flex flex-col justify-center border-t border-[#f1f5f9]"
+      (click)="onViewPhoto(photo.id, location.name)">
+      <div class="text-[14px] font-bold text-[#0a2440]">{{ photo.date }}</div>
+      <div class="text-[12px] text-[#6c757d] mt-0.5">{{ photo.campaign }}</div>
+
+    </div>
+  </div>
+</ng-template>
