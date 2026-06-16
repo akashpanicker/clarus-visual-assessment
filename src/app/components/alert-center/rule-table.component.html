@@ -1,0 +1,87 @@
+<div class="bg-white border border-[#dfdfdf] rounded-[8px] overflow-hidden shadow-sm fade-in">
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-[13px]">
+      <thead>
+        <tr class="text-left text-[11px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] bg-[#f8f9fa] border-b border-[#dfdfdf]">
+          <th class="py-2.5 px-4 font-semibold">Status</th>
+          <th class="py-2.5 px-4 font-semibold min-w-[180px]">Rule Name</th>
+          <th class="py-2.5 px-4 font-semibold">Module</th>
+          <th class="py-2.5 px-4 font-semibold min-w-[220px]">Trigger</th>
+          <th class="py-2.5 px-4 font-semibold">Recipients</th>
+          <th class="py-2.5 px-4 font-semibold">Channel</th>
+          <th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let rule of rules; trackBy: trackByRule"
+          class="border-b border-[#f1f3f5] last:border-0 hover:bg-[#f9fbfd] transition-colors"
+          [class.opacity-60]="!rule.active"
+        >
+          <!-- Status -->
+          <td class="py-3 px-4 align-top">
+            <span
+              *ngIf="rule.active"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#16803c] text-[11px] font-semibold whitespace-nowrap"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span> Active
+            </span>
+            <span
+              *ngIf="!rule.active"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#f1f3f5] text-[#6c757d] text-[11px] font-semibold whitespace-nowrap"
+            >
+              <lucide-icon name="pause" [size]="11" [strokeWidth]="2.5"></lucide-icon> Paused
+            </span>
+          </td>
+
+          <!-- Name -->
+          <td class="py-3 px-4 align-top">
+            <span class="text-[13px] font-semibold text-[#0a2440]">{{ rule.name }}</span>
+            <div class="text-[11px] text-[#9ca3af] mt-0.5">{{ rule.footer }}</div>
+          </td>
+
+          <!-- Module -->
+          <td class="py-3 px-4 align-top">
+            <span class="inline-block px-2 py-0.5 rounded-[4px] bg-[#f1f3f5] text-[#6c757d] text-[12px] font-medium whitespace-nowrap">
+              {{ metaValue(rule, 'Module') }}
+            </span>
+          </td>
+
+          <!-- Trigger -->
+          <td class="py-3 px-4 align-top text-[13px] text-[#0a2440]">
+            {{ metaValue(rule, 'Trigger') }}
+          </td>
+
+          <!-- Recipients -->
+          <td class="py-3 px-4 align-top text-[13px] text-[#0a2440]">
+            {{ metaValue(rule, 'Recipients') }}
+          </td>
+
+          <!-- Channel -->
+          <td class="py-3 px-4 align-top text-[13px] text-[#0a2440] whitespace-nowrap">
+            {{ metaValue(rule, 'Channel') }}
+          </td>
+
+          <!-- Actions -->
+          <td class="py-3 px-4 align-top">
+            <div class="flex items-center justify-end gap-1 whitespace-nowrap">
+              <button
+                (click)="edit.emit(rule)"
+                class="px-2.5 py-1 text-[13px] font-semibold text-[#0861D9] hover:bg-[#e6effb] rounded-[5px] transition-colors"
+              >
+                Edit
+              </button>
+              <button
+                (click)="toggle.emit(rule)"
+                [title]="rule.active ? 'Pause rule' : 'Resume rule'"
+                class="p-1.5 rounded-[5px] text-[#6b7280] hover:bg-gray-100 transition-colors"
+              >
+                <lucide-icon [name]="rule.active ? 'pause' : 'play'" [size]="16" [strokeWidth]="2"></lucide-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -3,11 +3,15 @@ import { ComponentGalleryComponent } from './components/component-gallery.compon
 import { TimelineViewComponent } from './components/timeline-view.component';
 import { ComparisonViewComponent } from './components/comparison-view.component';
 import { AlertCenterComponent } from './components/alert-center/alert-center.component';
+import { ActionComponent } from './components/action/action.component';
+import { ActionDetailComponent } from './components/action-detail/action-detail.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'gallery', pathMatch: 'full' },
   { path: 'gallery', component: ComponentGalleryComponent },
   { path: 'timeline/:subLocation', component: TimelineViewComponent },
   { path: 'comparison', component: ComparisonViewComponent },
-  { path: 'alerts', component: AlertCenterComponent }
+  { path: 'alerts', component: AlertCenterComponent },
+  { path: 'action', component: ActionComponent },
+  { path: 'action-detail/:id', component: ActionDetailComponent }
 ];

@@ -9,6 +9,14 @@
     <div class="flex-1"></div>
     <div class="flex items-center gap-6 h-full">
       <div class="flex items-center gap-4">
+        <button title="Alert Center" (click)="openAlerts()"
+          class="relative p-1.5 rounded-[5px] bg-white hover:bg-gray-50 transition-colors">
+          <lucide-icon name="bell" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
+          <span *ngIf="unreadAlertCount > 0"
+            class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+            {{ unreadAlertCount }}
+          </span>
+        </button>
         <button title="Search" class="p-1.5 rounded-[5px] bg-white hover:bg-gray-50 transition-colors">
           <lucide-icon name="search" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
         </button>
@@ -47,8 +55,9 @@
     </aside>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <!-- Breadcrumbs -->
-      <div class="flex items-center px-5 py-2 border-b border-[#dfdfdf] bg-white shrink-0 overflow-x-auto">
+      <!-- Breadcrumbs (hidden on Alert Center) -->
+      <div *ngIf="currentScreen !== 'alerts'"
+        class="flex items-center px-5 py-2 border-b border-[#dfdfdf] bg-white shrink-0 overflow-x-auto">
         <div *ngFor="let crumb of breadcrumbs; let i = index; let last = last" class="flex items-center shrink-0">
           <div class="flex items-center gap-2 px-[9px] py-[5px] rounded-lg cursor-pointer"
             [style.background]="crumb.pillBg" [style.border]="'1px solid ' + crumb.pillBorder"

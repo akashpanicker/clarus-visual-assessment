@@ -307,4 +307,9 @@ export class AlertService {
   toggleRule(rule: AlertRule): void {
     rule.active = !rule.active;
   }
+
+  /** Adds a newly created rule to the top of the list. */
+  addRule(rule: AlertRule): void {
+    this.rules.unshift(rule);
+  }
 }

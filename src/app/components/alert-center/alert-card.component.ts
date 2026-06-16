@@ -21,7 +21,7 @@ import { Alert, AlertColor } from './alert.model';
       <!-- Left color border -->
       <div class="absolute left-0 top-0 bottom-0 w-1" [style.background]="accent"></div>
 
-      <div class="pl-5 pr-5 py-4 transition-colors group-hover:bg-black/[0.015]">
+      <div class="pl-5 pr-5 py-3 transition-colors group-hover:bg-black/[0.015]">
         <!-- Title row -->
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-2 min-w-0">
@@ -54,16 +54,16 @@ import { Alert, AlertColor } from './alert.model';
 
         <!-- Body -->
         <p
-          class="mt-2 text-[14px] leading-[1.5] max-w-[640px]"
+          class="mt-2 text-[14px] leading-[1.4] max-w-[640px]"
           [class.font-semibold]="alert.status === 'unread'"
           [style.color]="bodyColor"
         >
           {{ alert.title }}
         </p>
 
-        <!-- Metadata -->
-        <div *ngIf="alert.meta.length" class="mt-3 flex flex-col gap-1.5">
-          <div *ngFor="let m of alert.meta" class="flex items-center gap-2 text-[13px] text-[#6b7280]">
+        <!-- Metadata (single line) -->
+        <div *ngIf="alert.meta.length" class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div *ngFor="let m of alert.meta" class="flex items-center gap-1.5 text-[13px] text-[#6b7280]">
             <lucide-icon [name]="m.icon" [size]="14" [strokeWidth]="1.75" class="shrink-0 text-[#9ca3af]"></lucide-icon>
             <span>{{ m.text }}</span>
           </div>
@@ -72,12 +72,12 @@ import { Alert, AlertColor } from './alert.model';
         <!-- Actions -->
         <div
           *ngIf="alert.primaryAction || alert.secondaryAction"
-          class="mt-4 flex items-center justify-end gap-3"
+          class="mt-3 flex items-center justify-start gap-3"
         >
           <button
             *ngIf="alert.primaryAction"
             (click)="open.emit(alert); $event.stopPropagation()"
-            class="text-[13px] font-semibold text-[#0861D9] hover:text-[#0654c2] hover:underline transition-colors"
+            class="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold rounded-[6px] border border-[#0861D9] text-[#0861D9] bg-white hover:bg-[#e6effb] transition-colors"
           >
             {{ alert.primaryAction }}
           </button>

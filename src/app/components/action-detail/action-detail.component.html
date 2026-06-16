@@ -1,0 +1,163 @@
+<div class="flex h-full w-full relative overflow-x-hidden bg-[#f9fbfd]">
+
+  <!-- Documents Sidebar -->
+  <div
+    class="w-[240px] min-w-[240px] bg-white border-r border-[#dfdfdf] p-4 flex flex-col overflow-y-auto shrink-0 z-20 relative">
+    <h3 class="text-[16px] font-semibold text-center m-0 pb-3 border-b border-[#dfdfdf] text-[#0a2440]">Documents</h3>
+
+    <div class="mt-4">
+      <div class="flex items-center justify-between cursor-pointer mb-2" (click)="isDocumentsOpen = !isDocumentsOpen">
+        <span class="text-[14px] text-[#0861D9]">Reference Documents (0)</span>
+        <lucide-icon [name]="isDocumentsOpen ? 'chevron-up' : 'chevron-down'" [size]="16"
+          class="text-[#0861D9]"></lucide-icon>
+      </div>
+
+      <div *ngIf="isDocumentsOpen" class="flex items-start gap-2 mt-2">
+        <lucide-icon name="info" [size]="14" class="text-[#6c757d] mt-0.5 shrink-0"></lucide-icon>
+        <span class="text-[13px] text-[#6c757d]">No documents available.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="flex flex-col flex-1 h-full overflow-y-auto min-h-0 min-w-0 relative z-10">
+
+    <!-- Top Action Header -->
+    <div class="flex items-center justify-between px-5 py-3 border-b border-[#dfdfdf] bg-white sticky top-0 z-10">
+      <div class="flex items-center gap-3">
+        <lucide-icon name="arrow-left" [size]="20" class="cursor-pointer text-[#0861D9]"
+          (click)="goBack()"></lucide-icon>
+        <h2 class="text-[18px] font-semibold text-[#0a2440] m-0">Update Action [Id: {{ actionId }}]</h2>
+
+        <div class="ml-10 flex border border-[#0861D9] rounded overflow-hidden">
+          <button
+            class="px-3 py-1.5 bg-[#0861D9] text-white text-[13px] font-medium transition-colors border-r border-[#0861D9]">
+            Action Detail
+          </button>
+          <button class="px-3 py-1.5 bg-white text-[#0861D9] hover:bg-gray-50 text-[13px] font-medium">
+            Change Logs
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <button (click)="openAlertPanel(hasAlert)"
+          class="px-4 py-1.5 border border-[#cecece] text-[#0a2440] rounded text-[13px] font-medium hover:bg-gray-50 transition-colors shadow-sm flex items-center gap-2 bg-white shrink-0 whitespace-nowrap">
+          <lucide-icon [name]="hasAlert ? 'bell-ring' : 'bell-plus'" [size]="14"
+            [class.text-[#0861D9]]="hasAlert"></lucide-icon>
+          {{ hasAlert ? 'Edit Alert' : 'Set Alert' }}
+        </button>
+        <button
+          class="px-4 py-1.5 bg-[#0861D9] text-white rounded text-[13px] font-medium hover:bg-blue-700 transition-colors shadow-sm shrink-0 whitespace-nowrap">
+          Save
+        </button>
+      </div>
+    </div>
+
+    <!-- Form Body -->
+    <div class="p-6 w-full max-w-[1200px]">
+      <div class="text-[14px] text-[#505258] mb-4">Gulf of Mexico</div>
+
+      <div class="flex flex-col gap-4">
+        <!-- Source -->
+        <div class="relative">
+          <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Source*</label>
+          <input type="text" [(ngModel)]="formData.source"
+            class="w-full border border-[#cecece] rounded h-[48px] pl-[16px] pr-[40px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]" />
+        </div>
+
+        <!-- Action -->
+        <div class="relative">
+          <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Action*</label>
+          <input type="text" [(ngModel)]="formData.action"
+            class="w-full border border-[#cecece] rounded h-[48px] pl-[16px] pr-[40px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]" />
+        </div>
+
+        <!-- Description -->
+        <div class="relative">
+          <label
+            class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Description*</label>
+          <textarea [(ngModel)]="formData.description" rows="3"
+            class="w-full border border-[#cecece] rounded px-[16px] py-[12px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] resize-y bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]"></textarea>
+        </div>
+
+        <!-- Comments -->
+        <div class="relative">
+          <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Comments</label>
+          <textarea [(ngModel)]="formData.comments" rows="2"
+            class="w-full border border-[#cecece] rounded px-[16px] py-[12px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] resize-y bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]"></textarea>
+        </div>
+
+        <!-- Status -->
+        <div class="relative w-1/2 pr-2">
+          <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Status*</label>
+          <select [(ngModel)]="formData.status"
+            class="w-full border border-[#cecece] rounded h-[48px] pl-[16px] pr-[40px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]">
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+          <lucide-icon name="chevron-down" [size]="20"
+            class="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+        </div>
+
+        <!-- Is Recurring -->
+        <div class="flex items-center gap-2 mt-2">
+          <input type="checkbox" [(ngModel)]="formData.isRecurring"
+            class="w-4 h-4 rounded border-[#cecece] cursor-pointer disabled:opacity-50" />
+          <span class="text-[13px] text-[#505258]">Is Recurring</span>
+        </div>
+
+        <!-- Date Created & Target Due Date -->
+        <div class="flex w-full gap-4 mt-2">
+          <div class="relative w-1/2">
+            <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Date Created
+              On</label>
+            <input type="text" [(ngModel)]="formData.dateCreated" disabled
+              class="w-full border border-[#cecece] rounded h-[48px] pl-[16px] pr-[40px] text-[13px] text-[#0a2440] focus:outline-none bg-[#f9f9f9]" />
+            <lucide-icon name="calendar" [size]="20"
+              class="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+          </div>
+          <div class="relative w-1/2">
+            <label class="absolute -top-2 left-[12px] bg-[#f9fbfd] px-1 text-[11px] text-[#505258] z-10">Target Due
+              Date</label>
+            <input type="text" [(ngModel)]="formData.targetDueDate" placeholder="DD-MMM-YY"
+             
+              class="w-full border border-[#cecece] rounded h-[48px] pl-[16px] pr-[40px] text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white disabled:bg-[#f9f9f9] disabled:text-[#505258]" />
+            <lucide-icon name="calendar" [size]="20"
+              class="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+          </div>
+        </div>
+
+
+
+        <!-- Reference Document -->
+        <div class="mt-4">
+          <button
+            class="px-4 py-1.5 border border-[#cecece] rounded-full text-[13px] text-[#0861D9] hover:bg-gray-50 transition-colors bg-white shadow-sm font-medium">
+            Reference Document
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Configuration Modal -->
+  <app-alert-config-modal
+    [open]="isAlertPanelOpen"
+    [actionId]="actionId"
+    [actionName]="formData.action"
+    [isEditing]="isEditingAlert"
+    (cancel)="closeAlertPanel()"
+    (save)="saveAlert()"
+    (remove)="removeAlert()">
+  </app-alert-config-modal>
+
+  <!-- Toast Notification -->
+  <div *ngIf="showToast" class="absolute bottom-6 right-6 bg-[#0a2440] text-white px-4 py-3 rounded shadow-lg flex items-center gap-3 z-50 transition-all duration-300 transform translate-y-0 opacity-100">
+    <lucide-icon name="check-circle" [size]="18" class="text-green-400"></lucide-icon>
+    <span class="text-[13px] font-medium">{{ toastMessage }}</span>
+    <lucide-icon name="x" [size]="14" class="ml-2 cursor-pointer text-gray-300 hover:text-white" (click)="showToast = false"></lucide-icon>
+  </div>
+</div>

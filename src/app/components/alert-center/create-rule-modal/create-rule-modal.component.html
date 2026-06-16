@@ -1,0 +1,521 @@
+<!-- ══════════════ Create New Rule Modal ══════════════ -->
+<div *ngIf="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-black/50 backdrop-fade" (click)="onBackdrop()"></div>
+
+  <!-- Dialog -->
+  <div #panel role="dialog" aria-modal="true" aria-labelledby="create-rule-title"
+    class="relative z-10 w-[560px] max-w-full max-h-[85vh] bg-white rounded-[8px] shadow-[0_24px_48px_rgba(0,0,0,0.15)] flex flex-col modal-pop overflow-hidden">
+
+    <!-- ── Header (sticky) ───────────────────────────────────────────────── -->
+    <div class="shrink-0 flex items-start justify-between px-6 py-5 border-b border-[#dfdfdf]">
+      <div>
+        <h2 id="create-rule-title" class="text-[18px] font-semibold text-[#0a2440] m-0">Create New Rule</h2>
+        <p class="text-[13px] text-[#6c757d] mt-1">Define when and who gets notified automatically</p>
+      </div>
+      <button type="button" (click)="close()" aria-label="Close"
+        class="text-[#505258] hover:text-[#0a2440] hover:bg-gray-100 transition-colors p-1 rounded-[4px]">
+        <lucide-icon name="x" [size]="20"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- ════════════ SUCCESS STATE ════════════ -->
+    <ng-container *ngIf="isSuccess; else wizard">
+      <div class="flex-1 overflow-y-auto px-6 py-8">
+        <div class="flex flex-col items-center text-center">
+          <div class="w-[72px] h-[72px] rounded-full bg-[#dcfce7] flex items-center justify-center mb-4 check-pop">
+            <lucide-icon name="check" [size]="40" [strokeWidth]="3" class="text-[#16A34A]"></lucide-icon>
+          </div>
+          <h3 class="text-[18px] font-semibold text-[#0a2440]">Rule created successfully!</h3>
+          <p class="text-[13px] text-[#6c757d] mt-1.5 max-w-[400px]">
+            {{ summary.name }} is now active and monitoring your selected {{ summary.module }} data
+          </p>
+
+          <!-- Summary card -->
+          <div class="mt-6 w-full text-left bg-[#f9fbfd] border border-[#dfdfdf] rounded-[8px] p-4">
+            <div class="flex items-center gap-2 mb-3">
+              <lucide-icon name="check-circle" [size]="18" class="text-[#16A34A]"></lucide-icon>
+              <span class="text-[14px] font-semibold text-[#0a2440]">{{ summary.name }}</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-start gap-2 text-[13px]">
+                <span class="text-[#6c757d] min-w-[90px] shrink-0">Module:</span>
+                <span class="text-[#0a2440]">{{ summary.module }}</span>
+              </div>
+              <div class="flex items-start gap-2 text-[13px]">
+                <span class="text-[#6c757d] min-w-[90px] shrink-0">Trigger:</span>
+                <span class="text-[#0a2440]">{{ summary.trigger }}</span>
+              </div>
+              <div class="flex items-start gap-2 text-[13px]">
+                <span class="text-[#6c757d] min-w-[90px] shrink-0">Recipients:</span>
+                <span class="text-[#0a2440]">{{ summary.recipients }}</span>
+              </div>
+              <div class="flex items-start gap-2 text-[13px]">
+                <span class="text-[#6c757d] min-w-[90px] shrink-0">Channel:</span>
+                <span class="text-[#0a2440]">{{ summary.channel }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success footer -->
+      <div class="shrink-0 flex items-center justify-end gap-3 px-6 py-4 border-t border-[#dfdfdf] bg-white">
+        <button type="button" (click)="close()"
+          class="px-5 py-2 border border-[#cecece] rounded-[6px] text-[13px] font-medium text-[#0a2440] bg-white hover:bg-gray-50 transition-colors shadow-sm">
+          Close
+        </button>
+        <button type="button" (click)="close()"
+          class="flex items-center gap-2 px-5 py-2 bg-[#0861D9] rounded-[6px] text-[13px] font-semibold text-white hover:bg-[#0654c2] transition-colors shadow-sm">
+          View My Rules
+          <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ════════════ WIZARD (Steps 1–3) ════════════ -->
+    <ng-template #wizard>
+      <!-- ── Body (scrollable) ───────────────────────────────────────────── -->
+      <div class="flex-1 overflow-y-auto px-6 py-6">
+
+        <!-- Step indicator -->
+        <div class="flex items-center mb-7">
+          <ng-container *ngFor="let s of steps; let last = last">
+            <div class="flex items-center gap-2">
+              <div [ngClass]="{
+                    'bg-[#0861D9] text-white': stepState(s.n) === 'active',
+                    'bg-[#16A34A] text-white': stepState(s.n) === 'completed',
+                    'bg-[#eef0f2] text-[#9ca3af]': stepState(s.n) === 'upcoming'
+                  }"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold transition-colors shrink-0">
+                <lucide-icon *ngIf="stepState(s.n) === 'completed'" name="check" [size]="15" [strokeWidth]="3"></lucide-icon>
+                <span *ngIf="stepState(s.n) !== 'completed'">{{ s.n }}</span>
+              </div>
+              <span [ngClass]="{
+                    'text-[#0861D9]': stepState(s.n) === 'active',
+                    'text-[#16A34A]': stepState(s.n) === 'completed',
+                    'text-[#9ca3af]': stepState(s.n) === 'upcoming'
+                  }" class="text-[13px] font-semibold whitespace-nowrap">{{ s.label }}</span>
+            </div>
+            <div *ngIf="!last" class="flex-1 h-[2px] mx-3 rounded transition-colors"
+              [ngClass]="s.n < currentStep ? 'bg-[#16A34A]' : 'bg-[#e5e7eb]'"></div>
+          </ng-container>
+        </div>
+
+        <!-- ════════ STEP 1: MODULE ════════ -->
+        <div *ngIf="currentStep === 1" [ngClass]="slideDir === 'right' ? 'step-in-right' : 'step-in-left'">
+          <h3 class="text-[14px] font-semibold text-[#0a2440]">Which module should this rule monitor?</h3>
+          <p class="text-[13px] text-[#6c757d] mt-0.5 mb-4">Select the data source for this alert rule</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" *ngFor="let m of modules" (click)="selectModule(m.id)"
+              [ngClass]="form.value.module === m.id
+                  ? 'bg-[#EFF6FF] border-[#0861D9] border-2'
+                  : 'bg-white border border-[#dee2e6] hover:bg-[#EFF6FF] hover:border-[#0861D9]'"
+              class="relative text-left rounded-[8px] p-4 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0861D9]/20">
+              <!-- Selected badge -->
+              <span *ngIf="form.value.module === m.id"
+                class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0861D9] flex items-center justify-center">
+                <lucide-icon name="check" [size]="12" [strokeWidth]="3" class="text-white"></lucide-icon>
+              </span>
+              <lucide-icon [name]="m.icon" [size]="24" class="text-[#0861D9]"></lucide-icon>
+              <div class="text-[14px] font-semibold text-[#0a2440] mt-3">{{ m.name }}</div>
+              <div class="text-[12px] text-[#6c757d] mt-0.5">{{ m.desc }}</div>
+            </button>
+          </div>
+
+          <p *ngIf="triedNext && !form.value.module" class="text-[12px] text-red-600 font-medium mt-3">
+            Please select a module to continue
+          </p>
+        </div>
+
+        <!-- ════════ STEP 2: TRIGGER ════════ -->
+        <div *ngIf="currentStep === 2" [formGroup]="form"
+          [ngClass]="slideDir === 'right' ? 'step-in-right' : 'step-in-left'">
+
+          <!-- 2A · Action / Anomaly / Inventory / SO Planning -->
+          <ng-container *ngIf="moduleGroup === 'actionLike'">
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mb-4">When should this rule trigger?</h3>
+
+            <div class="space-y-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="triggerType" value="overdue"
+                  class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div>
+                  <div class="text-[13px] text-[#0a2440] font-medium">When item becomes overdue</div>
+                  <div class="text-[12px] text-[#6c757d] mt-0.5">Trigger when due date passes and status is still Open</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="triggerType" value="days_before"
+                  class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">X days before due date</div>
+                  <div *ngIf="form.value.triggerType === 'days_before'" class="mt-3">
+                    <div class="flex items-center gap-2">
+                      <input type="number" min="1" formControlName="daysBefore"
+                        class="w-16 border border-[#cecece] rounded h-[40px] px-3 text-[13px] text-center text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white">
+                      <span class="text-[13px] text-[#505258]">days before due date</span>
+                    </div>
+                    <p class="text-[12px] text-[#6c757d] mt-2">Alert sends on the trigger date at 9:00 AM</p>
+                  </div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="triggerType" value="status_change"
+                  class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">When status changes to:</div>
+                  <div *ngIf="form.value.triggerType === 'status_change'" class="mt-3 relative max-w-[240px]">
+                    <select formControlName="statusChange"
+                      class="w-full border border-[#cecece] rounded h-[40px] px-3 pr-9 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white">
+                      <option value="">Select status</option>
+                      <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+                    </select>
+                    <lucide-icon name="chevron-down" [size]="16"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Apply this rule to</h3>
+            <div class="space-y-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="scope" value="all" class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">All items in this module</span>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="scope" value="user" class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">Items assigned to specific user</div>
+                  <div *ngIf="form.value.scope === 'user'" class="mt-3 relative max-w-[280px]">
+                    <select formControlName="scopeUser"
+                      class="w-full border border-[#cecece] rounded h-[40px] px-3 pr-9 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white">
+                      <option value="">Select user</option>
+                      <option *ngFor="let u of availableUsers" [value]="u">{{ u }}</option>
+                    </select>
+                    <lucide-icon name="chevron-down" [size]="16"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+                  </div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="scope" value="asset" class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">Items on specific asset/hub</div>
+                  <div *ngIf="form.value.scope === 'asset'" class="mt-3 relative max-w-[280px]">
+                    <select formControlName="scopeAsset"
+                      class="w-full border border-[#cecece] rounded h-[40px] px-3 pr-9 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white">
+                      <option value="">Select asset</option>
+                      <option *ngFor="let a of assetOptions" [value]="a">{{ a }}</option>
+                    </select>
+                    <lucide-icon name="chevron-down" [size]="16"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </ng-container>
+
+          <!-- 2B · KPI -->
+          <ng-container *ngIf="moduleGroup === 'kpi'">
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mb-4">When should this rule trigger?</h3>
+            <div class="space-y-4">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="kpiTrigger" value="amber" class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">When KPI exceeds Amber limit</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="kpiTrigger" value="red" class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">When KPI exceeds Red limit</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="kpiTrigger" value="either" class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">When KPI exceeds either Amber or Red</span>
+              </label>
+            </div>
+
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Which KPIs to monitor?</h3>
+            <div class="space-y-4">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="kpiSelection" value="all" class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">All KPIs</span>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="kpiSelection" value="specific" class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">Specific KPIs</div>
+
+                  <div *ngIf="form.value.kpiSelection === 'specific'" class="mt-3 relative">
+                    <div *ngIf="isKpiDropdownOpen" class="fixed inset-0 z-40" (click)="isKpiDropdownOpen = false"></div>
+
+                    <!-- Selected tags + search -->
+                    <div (click)="isKpiDropdownOpen = true"
+                      class="w-full min-h-[40px] border border-[#cecece] rounded bg-white px-2 py-1.5 flex flex-wrap gap-2 items-center cursor-text relative z-50"
+                      [class.border-[#0861D9]]="isKpiDropdownOpen">
+                      <span *ngFor="let k of specificKpis"
+                        class="flex items-center gap-1 bg-[#e6effb] text-[#0861D9] px-2 py-1 rounded text-[12px] font-medium"
+                        (click)="$event.stopPropagation()">
+                        {{ k }}
+                        <lucide-icon name="x" [size]="12" class="cursor-pointer hover:text-[#0a2440]" (click)="removeKpi(k, $event)"></lucide-icon>
+                      </span>
+                      <input type="text" [(ngModel)]="kpiSearch" [ngModelOptions]="{ standalone: true }"
+                        (focus)="isKpiDropdownOpen = true" placeholder="Search KPIs..."
+                        class="flex-1 min-w-[100px] outline-none text-[13px] text-[#0a2440] bg-transparent">
+                    </div>
+
+                    <div *ngIf="isKpiDropdownOpen"
+                      class="absolute left-0 right-0 top-[calc(100%+4px)] bg-white border border-[#cecece] rounded shadow-lg z-50 max-h-[180px] overflow-y-auto py-1">
+                      <label *ngFor="let k of filteredKpis"
+                        class="flex items-center gap-3 px-3 py-2 hover:bg-[#f9fbfd] cursor-pointer text-[13px] text-[#0a2440]">
+                        <input type="checkbox" [checked]="specificKpis.includes(k)" (change)="toggleKpi(k)"
+                          class="w-4 h-4 rounded accent-[#0861D9]">
+                        {{ k }}
+                      </label>
+                      <div *ngIf="filteredKpis.length === 0" class="px-3 py-2 text-[12px] text-[#6c757d]">No matches</div>
+                    </div>
+
+                    <p *ngIf="triedNext && specificKpis.length === 0" class="text-[12px] text-red-600 font-medium mt-2">
+                      Please select at least one KPI
+                    </p>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Asset scope</h3>
+            <div class="relative max-w-[280px]">
+              <select formControlName="kpiAsset"
+                class="w-full border border-[#cecece] rounded h-[40px] px-3 pr-9 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white">
+                <option value="all">All assets</option>
+                <option *ngFor="let a of assetOptions" [value]="a">{{ a }}</option>
+              </select>
+              <lucide-icon name="chevron-down" [size]="16"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+            </div>
+          </ng-container>
+
+          <!-- 2C · Inspection -->
+          <ng-container *ngIf="moduleGroup === 'inspection'">
+            <h3 class="text-[14px] font-semibold text-[#0a2440] mb-4">When should this rule trigger?</h3>
+            <div class="space-y-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="radio" formControlName="inspectionTrigger" value="days_before"
+                  class="mt-0.5 w-4 h-4 accent-[#0861D9]">
+                <div class="w-full">
+                  <div class="text-[13px] text-[#0a2440] font-medium">X days before planned inspection date</div>
+                  <div *ngIf="form.value.inspectionTrigger === 'days_before'" class="mt-3">
+                    <div class="flex items-center gap-2">
+                      <input type="number" min="1" formControlName="inspectionDays"
+                        class="w-16 border border-[#cecece] rounded h-[40px] px-3 text-[13px] text-center text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white">
+                      <span class="text-[13px] text-[#505258]">days before</span>
+                    </div>
+                    <div class="flex items-center gap-4 mt-3 text-[13px] text-[#505258]">
+                      <span>Also remind at:</span>
+                      <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" formControlName="remind15" class="w-4 h-4 rounded accent-[#0861D9]"> 15 days
+                      </label>
+                      <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" formControlName="remind7" class="w-4 h-4 rounded accent-[#0861D9]"> 7 days
+                      </label>
+                      <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" formControlName="remind1" class="w-4 h-4 rounded accent-[#0861D9]"> 1 day
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="inspectionTrigger" value="overdue"
+                  class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">When inspection becomes overdue</span>
+              </label>
+
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="radio" formControlName="inspectionTrigger" value="status"
+                  class="w-4 h-4 accent-[#0861D9]">
+                <span class="text-[13px] text-[#0a2440] font-medium">When inspection status changes</span>
+              </label>
+            </div>
+          </ng-container>
+
+          <p *ngIf="triedNext && !step2Valid" class="text-[12px] text-red-600 font-medium mt-4">
+            Please complete the trigger configuration to continue
+          </p>
+        </div>
+
+        <!-- ════════ STEP 3: RECIPIENTS & DELIVERY ════════ -->
+        <div *ngIf="currentStep === 3" [formGroup]="form"
+          [ngClass]="slideDir === 'right' ? 'step-in-right' : 'step-in-left'">
+
+          <!-- Rule Name -->
+          <h3 class="text-[14px] font-semibold text-[#0a2440] mb-2">Rule Name <span class="text-red-500">*</span></h3>
+          <input type="text" formControlName="ruleName" placeholder="e.g., Critical KPI Monitoring"
+            class="w-full border border-[#cecece] rounded h-[44px] px-3 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] bg-white">
+          <p *ngIf="triedNext && !form.value.ruleName?.trim()" class="text-[12px] text-red-600 font-medium mt-1.5">
+            Please enter a rule name
+          </p>
+
+          <!-- Recipients -->
+          <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Who receives this alert?</h3>
+
+          <!-- Type toggle -->
+          <div class="inline-flex border border-[#cecece] rounded-[6px] overflow-hidden mb-4">
+            <button type="button" (click)="form.patchValue({ recipientType: 'user' })"
+              [ngClass]="form.value.recipientType === 'user' ? 'bg-[#0861D9] text-white' : 'bg-white text-[#0a2440] hover:bg-gray-50'"
+              class="px-4 py-1.5 text-[13px] font-medium transition-colors">Individual User</button>
+            <button type="button" (click)="form.patchValue({ recipientType: 'group' })"
+              [ngClass]="form.value.recipientType === 'group' ? 'bg-[#0861D9] text-white' : 'bg-white text-[#0a2440] hover:bg-gray-50'"
+              class="px-4 py-1.5 text-[13px] font-medium transition-colors border-l border-[#cecece]">User Group</button>
+          </div>
+
+          <!-- Group select (shown for group type) -->
+          <div *ngIf="form.value.recipientType === 'group'" class="mb-4">
+            <div class="relative">
+              <select formControlName="recipientGroup"
+                class="w-full border border-[#cecece] rounded h-[40px] px-3 pr-9 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] appearance-none bg-white">
+                <option value="">Select user group</option>
+                <option *ngFor="let g of availableGroups" [value]="g.name">{{ g.name }} ({{ g.members }} members)</option>
+              </select>
+              <lucide-icon name="chevron-down" [size]="16"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+            </div>
+            <p *ngIf="form.value.recipientGroup" class="text-[12px] text-[#6c757d] mt-1.5 flex items-center gap-1.5">
+              <lucide-icon name="users" [size]="14" class="text-[#0861D9]"></lucide-icon>
+              {{ form.value.recipientGroup }} · {{ groupMembers }} members
+            </p>
+          </div>
+
+          <!-- Individual multi-select (always available — can add alongside a group) -->
+          <div class="relative">
+            <label class="block text-[12px] text-[#6c757d] mb-1.5">{{ form.value.recipientType === 'group' ? 'Add individuals (optional)' : 'Add recipients' }}</label>
+            <div *ngIf="isUserDropdownOpen" class="fixed inset-0 z-40" (click)="isUserDropdownOpen = false"></div>
+
+            <div (click)="isUserDropdownOpen = !isUserDropdownOpen"
+              class="w-full min-h-[44px] border border-[#cecece] rounded bg-white px-2 py-1.5 flex flex-wrap gap-2 items-center cursor-pointer relative pr-9 z-50"
+              [class.border-[#0861D9]]="isUserDropdownOpen">
+              <ng-container *ngIf="recipientUsers.length; else noUsers">
+                <span *ngFor="let u of recipientUsers"
+                  class="flex items-center gap-1.5 bg-[#f1f3f5] text-[#0a2440] pl-1 pr-2 py-1 rounded-full text-[12px] font-medium border border-[#e9ecef]"
+                  (click)="$event.stopPropagation()">
+                  <span class="w-5 h-5 rounded-full bg-[#0861D9] text-white flex items-center justify-center text-[9px] font-semibold">{{ initials(u) }}</span>
+                  {{ u }}
+                  <lucide-icon name="x" [size]="12" class="text-[#6c757d] hover:text-[#dc3545] cursor-pointer" (click)="removeUser(u, $event)"></lucide-icon>
+                </span>
+              </ng-container>
+              <ng-template #noUsers><span class="text-[13px] text-[#6c757d] ml-1">Add recipients...</span></ng-template>
+              <lucide-icon [name]="isUserDropdownOpen ? 'chevron-up' : 'chevron-down'" [size]="16"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c757d] pointer-events-none"></lucide-icon>
+            </div>
+
+            <div *ngIf="isUserDropdownOpen"
+              class="absolute left-0 right-0 top-[calc(100%+4px)] bg-white border border-[#cecece] rounded shadow-lg z-50 max-h-[180px] overflow-y-auto py-1">
+              <label *ngFor="let u of availableUsers"
+                class="flex items-center gap-3 px-3 py-2 hover:bg-[#f9fbfd] cursor-pointer text-[13px] text-[#0a2440]">
+                <input type="checkbox" [checked]="recipientUsers.includes(u)" (change)="toggleUser(u)"
+                  class="w-4 h-4 rounded accent-[#0861D9]">
+                <span class="w-5 h-5 rounded-full bg-[#0861D9] text-white flex items-center justify-center text-[9px] font-semibold">{{ initials(u) }}</span>
+                {{ u }}
+              </label>
+            </div>
+          </div>
+
+          <p *ngIf="triedNext && !hasRecipient" class="text-[12px] text-red-600 font-medium mt-2">
+            Please add at least one recipient
+          </p>
+
+          <!-- Delivery channel -->
+          <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Delivery channel</h3>
+          <div class="space-y-3">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" formControlName="channelInApp" class="mt-0.5 w-4 h-4 rounded accent-[#0861D9]">
+              <div>
+                <div class="text-[13px] text-[#0a2440] font-medium flex items-center gap-2">
+                  <lucide-icon name="bell" [size]="14" class="text-[#505258]"></lucide-icon> In-app notification
+                </div>
+                <div class="text-[12px] text-[#6c757d] mt-0.5">Shows in notification bell inside IQ</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" formControlName="channelEmail" class="mt-0.5 w-4 h-4 rounded accent-[#0861D9]">
+              <div>
+                <div class="text-[13px] text-[#0a2440] font-medium flex items-center gap-2">
+                  <lucide-icon name="mail" [size]="14" class="text-[#505258]"></lucide-icon> Email
+                </div>
+                <div class="text-[12px] text-[#6c757d] mt-0.5">Sends to recipient's registered email</div>
+              </div>
+            </label>
+          </div>
+          <p *ngIf="triedNext && !hasChannel" class="text-[12px] text-red-600 font-medium mt-2">
+            Please select at least one channel
+          </p>
+
+          <!-- Custom message -->
+          <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-2">Custom message</h3>
+          <label class="block text-[12px] text-[#6c757d] mb-1.5">Add a note (optional)</label>
+          <textarea formControlName="message" rows="3" maxlength="300"
+            placeholder="e.g., Please review and action immediately"
+            class="w-full border border-[#cecece] rounded px-3 py-2.5 text-[13px] text-[#0a2440] focus:outline-none focus:border-[#0861D9] resize-y bg-white"></textarea>
+          <div class="flex justify-end mt-1">
+            <span class="text-[11px] text-[#6c757d]">{{ form.value.message?.length || 0 }} / 300</span>
+          </div>
+
+          <!-- Rule status -->
+          <h3 class="text-[14px] font-semibold text-[#0a2440] mt-6 mb-3">Rule status</h3>
+          <div class="flex items-center gap-3">
+            <button type="button" role="switch" [attr.aria-checked]="form.value.active"
+              (click)="form.patchValue({ active: !form.value.active })"
+              [ngClass]="form.value.active ? 'bg-[#0861D9]' : 'bg-[#cbced4]'"
+              class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0">
+              <span [ngClass]="form.value.active ? 'translate-x-[18px]' : 'translate-x-0.5'"
+                class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"></span>
+            </button>
+            <div>
+              <div class="text-[13px] text-[#0a2440] font-medium">{{ form.value.active ? 'Active' : 'Inactive' }}</div>
+              <div class="text-[12px] text-[#6c757d]">Rule will start monitoring immediately after saving</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Footer (sticky) ─────────────────────────────────────────────── -->
+      <div class="shrink-0 flex items-center justify-between px-6 py-4 border-t border-[#dfdfdf] bg-white">
+        <button *ngIf="currentStep > 1" type="button" (click)="back()"
+          class="flex items-center gap-1.5 px-4 py-2 border border-[#cecece] rounded-[6px] text-[13px] font-medium text-[#0a2440] bg-white hover:bg-gray-50 transition-colors shadow-sm">
+          <lucide-icon name="arrow-left" [size]="16"></lucide-icon> Back
+        </button>
+        <span *ngIf="currentStep === 1"></span>
+
+        <div class="flex items-center gap-3">
+          <button type="button" (click)="close()"
+            [ngClass]="currentStep === 1
+                ? 'px-4 py-2 border border-[#cecece] rounded-[6px] bg-white hover:bg-gray-50 shadow-sm'
+                : 'px-3 py-2 hover:text-[#0a2440]'"
+            class="text-[13px] font-medium text-[#6c757d] transition-colors">
+            Cancel
+          </button>
+
+          <!-- Next (steps 1 & 2) -->
+          <button *ngIf="currentStep < 3" type="button" (click)="next()" [disabled]="!canProceed"
+            class="flex items-center gap-2 px-5 py-2 rounded-[6px] text-[13px] font-semibold text-white transition-colors shadow-sm"
+            [ngClass]="canProceed ? 'bg-[#0861D9] hover:bg-[#0654c2] cursor-pointer' : 'bg-[#9bbef0] cursor-not-allowed'">
+            {{ currentStep === 1 ? 'Next: Configure Trigger' : 'Next: Recipients' }}
+            <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
+          </button>
+
+          <!-- Save (step 3) -->
+          <button *ngIf="currentStep === 3" type="button" (click)="save()" [disabled]="!step3Valid || isSaving"
+            class="flex items-center gap-2 px-5 py-2 rounded-[6px] text-[13px] font-semibold text-white transition-colors shadow-sm"
+            [ngClass]="(step3Valid && !isSaving) ? 'bg-[#0861D9] hover:bg-[#0654c2] cursor-pointer' : 'bg-[#9bbef0] cursor-not-allowed'">
+            <lucide-icon *ngIf="isSaving" name="loader" [size]="16" class="spin"></lucide-icon>
+            {{ isSaving ? 'Saving...' : 'Save Rule' }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>

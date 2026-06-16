@@ -1,0 +1,157 @@
+<div class="flex flex-col h-full bg-[#f9fbfd]">
+  <!-- Top Bar of Action Screen -->
+  <div class="flex items-center justify-between px-5 py-3 border-b border-[#dfdfdf] bg-white">
+    <div class="flex items-center gap-4">
+      <h2 class="text-[18px] font-semibold text-[#0a2440] m-0">Action</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex border border-[#0861D9] rounded overflow-hidden">
+        <button class="px-3 py-1.5 bg-white text-[#0861D9] hover:bg-gray-50 text-[13px] font-medium transition-colors border-r border-[#0861D9]">
+          Map
+        </button>
+        <button class="px-3 py-1.5 bg-[#0861D9] text-white text-[13px] font-medium flex items-center gap-1.5">
+          <lucide-icon name="list" [size]="16"></lucide-icon>
+          List View
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Action Left Sidebar -->
+    <aside class="w-[280px] bg-white border-r border-[#dfdfdf] flex flex-col shrink-0 overflow-y-auto">
+      <div class="p-4 border-b border-[#dfdfdf] flex justify-center">
+        <span class="text-[14px] font-semibold text-[#0a2440]">Insights</span>
+      </div>
+      <div class="p-3">
+        <div class="text-[12px] text-[#0861D9] cursor-pointer mb-2">Collapse All</div>
+        
+        <!-- Basic Information -->
+        <div class="mb-4">
+          <div class="flex justify-between items-center text-[#0861D9] font-medium text-[13px] mb-2 cursor-pointer border-b border-[#dfdfdf] pb-1">
+            Basic Information
+            <lucide-icon name="chevron-up" [size]="16"></lucide-icon>
+          </div>
+          <div class="flex justify-between items-start text-[13px] text-[#505258] px-2 py-1">
+            <span class="font-medium">Assets</span>
+            <span class="text-right text-[12px]">Lamina, Daisy,<br/>Carrion</span>
+            <span class="font-semibold">[0]</span>
+          </div>
+        </div>
+
+        <!-- Action Categories -->
+        <div>
+          <div class="flex justify-between items-center text-[#0861D9] font-medium text-[13px] mb-2 cursor-pointer border-b border-[#dfdfdf] pb-1">
+            Action
+            <lucide-icon name="chevron-up" [size]="16"></lucide-icon>
+          </div>
+          <div class="flex flex-col gap-1.5 px-2 mt-2">
+            <!-- Open -->
+            <div class="flex justify-between items-center px-3 py-2 border border-[#dfdfdf] rounded border-l-4 border-l-[#22c55e] cursor-pointer hover:bg-gray-50">
+              <span class="text-[13px] text-[#22c55e] font-medium">Open</span>
+              <span class="text-[13px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">5</span>
+            </div>
+            <!-- Overdue -->
+            <div class="flex justify-between items-center px-3 py-2 border border-[#dfdfdf] rounded border-l-4 border-l-[#ef4444] cursor-pointer hover:bg-gray-50">
+              <span class="text-[13px] text-[#ef4444] font-medium">Overdue</span>
+              <span class="text-[13px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">22</span>
+            </div>
+            <!-- Upcoming Overdue -->
+            <div class="flex justify-between items-center px-3 py-2 border border-[#dfdfdf] rounded border-l-4 border-l-[#eab308] cursor-pointer hover:bg-gray-50">
+              <span class="text-[13px] text-[#eab308] font-medium">Upcoming Overdue</span>
+              <span class="text-[13px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <!-- Closed -->
+            <div class="flex justify-between items-center px-3 py-2 border border-[#dfdfdf] rounded border-l-4 border-l-[#d946ef] cursor-pointer hover:bg-gray-50">
+              <span class="text-[13px] text-[#d946ef] font-medium">Closed</span>
+              <span class="text-[13px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Table -->
+    <div class="flex-1 flex flex-col p-4 overflow-hidden">
+      <h3 class="text-[18px] text-[#0861D9] font-medium m-0 mb-4">Gulf of Mexico</h3>
+      
+      <!-- Table Controls -->
+      <div class="flex justify-between items-center mb-2">
+        <div class="text-[13px] text-[#505258]">
+          Page <span class="font-semibold text-black">1/1</span> Records : <span class="font-semibold text-black">{{ mockActions.length }} Items Found</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center text-[#0861D9] gap-2">
+            <lucide-icon name="chevrons-left" [size]="16" class="cursor-pointer"></lucide-icon>
+            <lucide-icon name="chevron-left" [size]="16" class="cursor-pointer"></lucide-icon>
+            <span class="w-6 h-6 flex items-center justify-center bg-[#0861D9] text-white rounded text-[13px]">1</span>
+            <lucide-icon name="chevron-right" [size]="16" class="cursor-pointer"></lucide-icon>
+            <lucide-icon name="chevrons-right" [size]="16" class="cursor-pointer"></lucide-icon>
+          </div>
+          <button class="flex items-center gap-1 text-[13px] font-medium text-[#0861D9] border border-[#dfdfdf] px-2 py-1 rounded bg-white hover:bg-gray-50">
+            <lucide-icon name="plus" [size]="14"></lucide-icon>
+            Add
+          </button>
+          <button class="text-[#0861D9] border border-[#dfdfdf] p-1 rounded bg-white hover:bg-gray-50">
+            <lucide-icon name="filter" [size]="16"></lucide-icon>
+          </button>
+          <button class="text-[#0861D9] border border-[#dfdfdf] p-1 rounded bg-white hover:bg-gray-50">
+            <lucide-icon name="maximize" [size]="16"></lucide-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="flex-1 bg-white border border-[#dfdfdf] rounded shadow-sm overflow-auto">
+        <table class="w-full text-left border-collapse min-w-[1200px]">
+          <thead class="sticky top-0 bg-white z-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+            <tr>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[60px]">Id</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[180px]">Source</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[220px]">Action</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[300px]">Description</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[200px]">Comments</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[150px]">Date Action Created</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[150px]">Target Due Date</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[100px]">Status</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[120px]">Date Completed</th>
+              <th class="p-3 text-[13px] font-semibold text-[#0a2440] border-b border-[#dfdfdf] w-[80px]"></th>
+            </tr>
+            <!-- Search Headers -->
+            <tr class="bg-gray-50">
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"><input type="text" class="w-full border border-[#cecece] rounded px-2 py-1 text-[12px]"></td>
+              <td class="p-2 border-b border-[#dfdfdf]"></td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of mockActions" class="border-b border-[#dfdfdf] hover:bg-[#f4f7fc] transition-colors group">
+              <td class="p-3 text-[13px] text-[#505258] font-medium align-top">{{ item.id }}</td>
+              <td class="p-3 text-[13px] text-[#0861D9] cursor-pointer hover:underline align-top" (click)="navigateToActionDetail(item.id)">
+                {{ item.source }}
+              </td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.action }}</td>
+              <td class="p-3 text-[13px] text-[#505258] align-top"><div class="whitespace-pre-wrap">{{ item.description }}</div></td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.comments }}</td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.dateCreated }}</td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.targetDueDate }}</td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.status }}</td>
+              <td class="p-3 text-[13px] text-[#505258] align-top">{{ item.dateCompleted }}</td>
+              <td class="p-3 text-[13px] text-[#0861D9] align-top flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <lucide-icon name="eye" [size]="16" class="cursor-pointer" (click)="navigateToActionDetail(item.id)"></lucide-icon>
+                <lucide-icon name="trash-2" [size]="16" class="cursor-pointer text-red-500"></lucide-icon>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

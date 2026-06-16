@@ -12,6 +12,10 @@ import {
 } from './alert.model';
 import { AlertCardComponent } from './alert-card.component';
 import { RuleCardComponent } from './rule-card.component';
+import { AlertTableComponent } from './alert-table.component';
+import { RuleTableComponent } from './rule-table.component';
+import { ViewToggleComponent, ViewMode } from './view-toggle.component';
+import { CreateRuleModalComponent } from './create-rule-modal/create-rule-modal.component';
 
 type Tab = 'inbox' | 'rules' | 'settings';
 
@@ -24,7 +28,17 @@ interface AlertGroup {
 @Component({
   selector: 'app-alert-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, AlertCardComponent, RuleCardComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AlertCardComponent,
+    RuleCardComponent,
+    AlertTableComponent,
+    RuleTableComponent,
+    ViewToggleComponent,
+    CreateRuleModalComponent,
+  ],
   templateUrl: './alert-center.component.html',
   host: {
     class: 'flex-1 flex flex-col overflow-hidden',
@@ -32,6 +46,12 @@ interface AlertGroup {
 })
 export class AlertCenterComponent {
   activeTab: Tab = 'inbox';
+
+  // Layout preference per tab (card grid vs. table).
+  inboxView: ViewMode = 'card';
+  rulesView: ViewMode = 'card';
+
+  isCreateRuleOpen = false;
 
   // ── Inbox filters ──────────────────────────────────────────────────────────
   filterType = 'all';
@@ -91,6 +111,11 @@ export class AlertCenterComponent {
     return this.filteredAlerts.length > 0;
   }
 
+  /** Flat, ungrouped list for the table layout. */
+  get alertRows(): Alert[] {
+    return this.filteredAlerts;
+  }
+
   get olderCount(): number {
     return this.filteredAlerts.filter((a) => a.group === 'older').length;
   }
@@ -129,6 +154,10 @@ export class AlertCenterComponent {
     return this.alertService.getRules().filter((r) => !r.active);
   }
 
+  get allRules(): AlertRule[] {
+    return this.alertService.getRules();
+  }
+
   get hasRules(): boolean {
     return this.alertService.getRules().length > 0;
   }
@@ -143,6 +172,20 @@ export class AlertCenterComponent {
 
   onEditRule(rule: AlertRule): void {
     console.log('Edit rule', rule.id);
+  }
+
+  // ── Create Rule modal ──────────────────────────────────────────────────────
+  openCreateRule(): void {
+    this.isCreateRuleOpen = true;
+  }
+
+  closeCreateRule(): void {
+    this.isCreateRuleOpen = false;
+  }
+
+  onRuleCreated(rule: AlertRule): void {
+    this.alertService.addRule(rule);
+    this.activeTab = 'rules';
   }
 
   // ── Settings ─────────────────────────────────────────────────────────────

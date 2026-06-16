@@ -1,342 +1,427 @@
 <div class="flex-1 flex flex-col overflow-hidden bg-[#f8f9fa] w-full">
-  <!-- ── Sticky Header + Tabs ──────────────────────────────────────────────── -->
-  <div class="shrink-0 bg-white border-b border-[#dfdfdf]">
-    <!-- Page Header -->
-    <div class="flex items-center justify-between px-5 pt-4 pb-3">
-      <h1 class="text-[20px] font-semibold text-[#0a2440]">Alert Center</h1>
-      <button
-        class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white transition-colors shadow-sm"
-      >
-        <lucide-icon name="plus" [size]="16" [strokeWidth]="2"></lucide-icon>
-        <span class="text-[13px] font-semibold">New Rule</span>
-      </button>
-    </div>
+  <!-- ══════════════ TOP PANEL: TITLE + NEW RULE ══════════════ -->
+  <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-3 bg-white border-b border-[#dfdfdf]">
+    <h1 class="text-[20px] font-semibold text-[#0a2440] whitespace-nowrap">Alert Center</h1>
 
-    <!-- Tab Bar -->
-    <div class="flex items-center gap-1 px-5">
-      <button
-        (click)="setTab('inbox')"
-        [class]="
-          'flex items-center gap-2 px-1 pb-2.5 -mb-px border-b-2 text-[14px] font-semibold transition-colors ' +
-          (activeTab === 'inbox'
-            ? 'border-[#0861D9] text-[#0861D9]'
-            : 'border-transparent text-[#6c757d] hover:text-[#0a2440]')
-        "
-      >
-        Inbox
-        <span
-          *ngIf="unreadCount > 0"
-          class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold leading-none"
-          [class]="activeTab === 'inbox' ? 'bg-[#e6effb] text-[#0861D9]' : 'bg-[#eef0f2] text-[#6c757d]'"
-        >
-          {{ unreadCount }}
-        </span>
-      </button>
-
-      <button
-        (click)="setTab('rules')"
-        [class]="
-          'flex items-center gap-2 px-3 pb-2.5 -mb-px border-b-2 text-[14px] font-semibold transition-colors ' +
-          (activeTab === 'rules'
-            ? 'border-[#0861D9] text-[#0861D9]'
-            : 'border-transparent text-[#6c757d] hover:text-[#0a2440]')
-        "
-      >
-        My Rules
-        <span
-          *ngIf="activeRuleCount > 0"
-          class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold leading-none"
-          [class]="activeTab === 'rules' ? 'bg-[#e6effb] text-[#0861D9]' : 'bg-[#eef0f2] text-[#6c757d]'"
-        >
-          {{ activeRuleCount }}
-        </span>
-      </button>
-
-      <button
-        (click)="setTab('settings')"
-        [class]="
-          'px-3 pb-2.5 -mb-px border-b-2 text-[14px] font-semibold transition-colors ' +
-          (activeTab === 'settings'
-            ? 'border-[#0861D9] text-[#0861D9]'
-            : 'border-transparent text-[#6c757d] hover:text-[#0a2440]')
-        "
-      >
-        Settings
-      </button>
-    </div>
+    <button
+      (click)="openCreateRule()"
+      class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white transition-colors shadow-sm shrink-0"
+    >
+      <lucide-icon name="plus" [size]="16" [strokeWidth]="2"></lucide-icon>
+      <span class="text-[13px] font-semibold whitespace-nowrap">New Rule</span>
+    </button>
   </div>
 
-  <!-- ── Scrollable Content ────────────────────────────────────────────────── -->
-  <div class="flex-1 overflow-y-auto">
-    <!-- ════════════ TAB 1: INBOX ════════════ -->
-    <ng-container *ngIf="activeTab === 'inbox'">
-      <!-- Toolbar -->
-      <div
-        class="sticky top-0 z-20 flex items-center justify-between gap-3 px-5 py-3 bg-[#f8f9fa]/95 backdrop-blur-sm border-b border-[#dfdfdf]"
-      >
-        <div class="flex items-center gap-2 flex-wrap">
-          <select
-            [(ngModel)]="filterType"
-            class="px-3 py-1.5 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+  <!-- ══════════════ ROW 3: LEFT SIDEBAR + RIGHT CONTENT ══════════════ -->
+  <div class="flex-1 flex overflow-hidden">
+    <!-- ── LEFT SIDEBAR (filters) ── -->
+    <aside class="w-[240px] shrink-0 bg-white border-r border-[#dfdfdf] flex flex-col overflow-y-auto">
+      <div class="px-4 py-4">
+        <!-- Tabs (segmented control) -->
+        <div class="flex w-full rounded-[6px] border border-[#dee2e6] overflow-hidden mb-4">
+          <button
+            (click)="setTab('inbox')"
+            [ngClass]="activeTab === 'inbox' ? 'bg-[#0861D9] text-white' : 'bg-white text-[#6c757d] hover:bg-gray-50'"
+            class="flex-1 px-2 py-1.5 text-[13px] font-semibold text-center whitespace-nowrap transition-colors"
           >
-            <option value="all">All Types</option>
-            <option value="overdue">Overdue</option>
-            <option value="threshold">Threshold</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="manual">Manual</option>
-          </select>
-
-          <select
-            [(ngModel)]="filterModule"
-            class="px-3 py-1.5 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+            Inbox
+          </button>
+          <button
+            (click)="setTab('rules')"
+            [ngClass]="activeTab === 'rules' ? 'bg-[#0861D9] text-white' : 'bg-white text-[#6c757d] hover:bg-gray-50'"
+            class="flex-1 px-2 py-1.5 text-[13px] font-semibold text-center whitespace-nowrap transition-colors border-l border-[#dee2e6]"
           >
-            <option value="all">All Modules</option>
-            <option value="action">Action</option>
-            <option value="anomaly">Anomaly</option>
-            <option value="kpi">KPI</option>
-            <option value="inspection">Inspection</option>
-          </select>
-
-          <select
-            [(ngModel)]="filterPriority"
-            class="px-3 py-1.5 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+            My Rules
+          </button>
+          <button
+            (click)="setTab('settings')"
+            [ngClass]="activeTab === 'settings' ? 'bg-[#0861D9] text-white' : 'bg-white text-[#6c757d] hover:bg-gray-50'"
+            class="flex-1 px-2 py-1.5 text-[13px] font-semibold text-center whitespace-nowrap transition-colors border-l border-[#dee2e6]"
           >
-            <option value="all">All Priorities</option>
-            <option value="critical">Critical</option>
-            <option value="warning">Warning</option>
-            <option value="info">Info</option>
-          </select>
-
-          <select
-            [(ngModel)]="filterRead"
-            class="px-3 py-1.5 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
-          >
-            <option value="all">Unread</option>
-            <option value="unread">Unread Only</option>
-            <option value="read">Read</option>
-          </select>
+            Settings
+          </button>
         </div>
 
-        <button
-          (click)="markAllRead()"
-          [disabled]="unreadCount === 0"
-          class="text-[13px] font-semibold text-[#6c757d] hover:text-[#0a2440] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-        >
-          Mark All Read
-        </button>
-      </div>
-
-      <!-- Alert List -->
-      <div class="px-5 py-4 pb-16">
-        <ng-container *ngIf="hasAnyAlerts; else emptyInbox">
-          <div *ngFor="let group of alertGroups" class="mb-6 fade-in">
-            <!-- Hide Older group behind a toggle -->
-            <ng-container *ngIf="!isOlderGroup(group) || showOlder">
-              <!-- Date group header -->
-              <div class="sticky top-[57px] z-10 flex items-center gap-3 py-2 bg-[#f8f9fa]">
-                <span class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] whitespace-nowrap">
-                  {{ group.label }}
-                </span>
-                <div class="flex-1 h-px bg-[#e5e7eb]"></div>
-              </div>
-
-              <!-- Cards -->
-              <div class="flex flex-col gap-3 mt-1">
-                <app-alert-card
-                  *ngFor="let alert of group.alerts; trackBy: trackByAlert"
-                  [alert]="alert"
-                  (open)="onOpenAlert($event)"
-                  (acknowledge)="onAcknowledge($event)"
-                  (dismiss)="onDismiss($event)"
-                ></app-alert-card>
-              </div>
-            </ng-container>
-          </div>
-
-          <!-- Load more (Older) -->
-          <div *ngIf="olderCount > 0 && !showOlder" class="flex justify-center pt-2">
+        <!-- Inbox filters -->
+        <ng-container *ngIf="activeTab === 'inbox'">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af]">Filters</h2>
             <button
-              (click)="showOlder = true"
-              class="px-4 py-2 text-[13px] font-semibold text-[#0861D9] hover:bg-[#e6effb] rounded-[6px] transition-colors"
+              (click)="filterType = 'all'; filterModule = 'all'; filterPriority = 'all'; filterRead = 'all'"
+              class="text-[12px] font-semibold text-[#0861D9] hover:underline"
             >
-              Show {{ olderCount }} More
+              Clear
             </button>
           </div>
-        </ng-container>
 
-        <!-- Empty state -->
-        <ng-template #emptyInbox>
-          <div class="flex flex-col items-center justify-center text-center py-24 fade-in">
-            <div class="relative w-16 h-16 flex items-center justify-center mb-4">
-              <lucide-icon name="bell" [size]="64" color="#d1d5db" [strokeWidth]="1.25"></lucide-icon>
-              <span
-                class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#16A34A] flex items-center justify-center border-2 border-[#f8f9fa]"
+          <div class="flex flex-col gap-3.5">
+            <div>
+              <label class="block text-[12px] font-medium text-[#505258] mb-1">Type</label>
+              <select
+                [(ngModel)]="filterType"
+                class="w-full px-3 py-2 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
               >
-                <lucide-icon name="check" [size]="13" color="white" [strokeWidth]="3"></lucide-icon>
-              </span>
+                <option value="all">All Types</option>
+                <option value="overdue">Overdue</option>
+                <option value="threshold">Threshold</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="manual">Manual</option>
+              </select>
             </div>
-            <h3 class="text-[18px] font-semibold text-[#0a2440]">All caught up!</h3>
-            <p class="text-[14px] text-[#6c757d] max-w-[420px] mt-1.5 leading-relaxed">
-              No new alerts. You'll see notifications here when actions are overdue, KPIs exceed
-              thresholds, or scheduled reminders are triggered.
-            </p>
-          </div>
-        </ng-template>
-      </div>
-    </ng-container>
 
-    <!-- ════════════ TAB 2: MY RULES ════════════ -->
-    <ng-container *ngIf="activeTab === 'rules'">
-      <div class="px-5 py-5 pb-16 max-w-[920px] mx-auto w-full fade-in">
-        <ng-container *ngIf="hasRules; else emptyRules">
-          <!-- Active Rules -->
-          <div *ngIf="activeRules.length" class="mb-7">
-            <h2 class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3">
-              Active Rules
-            </h2>
-            <div class="flex flex-col gap-4">
-              <app-rule-card
-                *ngFor="let rule of activeRules; trackBy: trackByRule"
-                [rule]="rule"
-                (edit)="onEditRule($event)"
-                (toggle)="onToggleRule($event)"
-              ></app-rule-card>
+            <div>
+              <label class="block text-[12px] font-medium text-[#505258] mb-1">Module</label>
+              <select
+                [(ngModel)]="filterModule"
+                class="w-full px-3 py-2 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+              >
+                <option value="all">All Modules</option>
+                <option value="action">Action</option>
+                <option value="anomaly">Anomaly</option>
+                <option value="kpi">KPI</option>
+                <option value="inspection">Inspection</option>
+              </select>
             </div>
-          </div>
 
-          <!-- Paused Rules (collapsible) -->
-          <div *ngIf="pausedRules.length">
-            <button
-              (click)="showPausedRules = !showPausedRules"
-              class="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3 hover:text-[#6c757d] transition-colors"
-            >
-              <lucide-icon
-                [name]="showPausedRules ? 'chevron-down' : 'chevron-right'"
-                [size]="14"
-                [strokeWidth]="2.5"
-              ></lucide-icon>
-              Paused Rules ({{ pausedRules.length }})
-            </button>
-            <div *ngIf="showPausedRules" class="flex flex-col gap-4">
-              <app-rule-card
-                *ngFor="let rule of pausedRules; trackBy: trackByRule"
-                [rule]="rule"
-                (edit)="onEditRule($event)"
-                (toggle)="onToggleRule($event)"
-              ></app-rule-card>
+            <div>
+              <label class="block text-[12px] font-medium text-[#505258] mb-1">Priority</label>
+              <select
+                [(ngModel)]="filterPriority"
+                class="w-full px-3 py-2 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+              >
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-medium text-[#505258] mb-1">Status</label>
+              <select
+                [(ngModel)]="filterRead"
+                class="w-full px-3 py-2 text-[13px] font-medium border border-[#dfdfdf] rounded-[6px] bg-white text-[#0a2440] cursor-pointer hover:border-[#cecece] transition-colors outline-none focus:ring-2 focus:ring-[#0861D9]/20 focus:border-[#0861D9]"
+              >
+                <option value="all">All</option>
+                <option value="unread">Unread Only</option>
+                <option value="read">Read</option>
+              </select>
             </div>
           </div>
         </ng-container>
 
-        <!-- Empty state -->
-        <ng-template #emptyRules>
-          <div class="flex flex-col items-center justify-center text-center py-24">
-            <div class="w-12 h-12 rounded-full bg-[#f1f3f5] flex items-center justify-center mb-4">
-              <lucide-icon name="settings" [size]="28" color="#9ca3af" [strokeWidth]="1.5"></lucide-icon>
+        <!-- My Rules summary -->
+        <ng-container *ngIf="activeTab === 'rules'">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3">Overview</h2>
+          <div class="flex flex-col gap-2.5 text-[13px]">
+            <div class="flex items-center justify-between">
+              <span class="text-[#6c757d]">Active rules</span>
+              <span class="font-semibold text-[#0a2440]">{{ activeRules.length }}</span>
             </div>
-            <h3 class="text-[18px] font-semibold text-[#0a2440]">No alert rules configured</h3>
-            <p class="text-[14px] text-[#6c757d] max-w-[420px] mt-1.5 leading-relaxed mb-5">
-              Create automated rules to get notified when KPIs exceed thresholds, actions become
-              overdue, or inspections are approaching.
-            </p>
-            <button
-              class="flex items-center gap-2 px-4 py-2 rounded-[6px] border border-[#0861D9] text-[#0861D9] text-[13px] font-semibold hover:bg-[#e6effb] transition-colors"
-            >
-              <lucide-icon name="plus" [size]="16" [strokeWidth]="2"></lucide-icon>
-              Create Your First Rule
-            </button>
+            <div class="flex items-center justify-between">
+              <span class="text-[#6c757d]">Paused rules</span>
+              <span class="font-semibold text-[#0a2440]">{{ pausedRules.length }}</span>
+            </div>
           </div>
-        </ng-template>
+        </ng-container>
+
+        <!-- Settings hint -->
+        <ng-container *ngIf="activeTab === 'settings'">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3">Preferences</h2>
+          <p class="text-[13px] text-[#6c757d] leading-relaxed">
+            Manage how and when you're notified across modules.
+          </p>
+        </ng-container>
       </div>
-    </ng-container>
+    </aside>
 
-    <!-- ════════════ TAB 3: SETTINGS ════════════ -->
-    <ng-container *ngIf="activeTab === 'settings'">
-      <div class="px-5 py-6 pb-16 max-w-[640px] mx-auto w-full fade-in">
-        <!-- Notification Preferences -->
-        <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
-          <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Notification Preferences</h2>
-          <p class="text-[13px] text-[#6c757d] mb-4">Default delivery channel</p>
-          <label class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              [(ngModel)]="settings.inApp"
-              class="w-4 h-4 rounded border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
-            />
-            <span class="text-[14px] text-[#0a2440]">In-app notification</span>
-          </label>
-          <label class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              [(ngModel)]="settings.email"
-              class="w-4 h-4 rounded border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
-            />
-            <span class="text-[14px] text-[#0a2440]">Email notifications</span>
-          </label>
-        </section>
+    <!-- ── RIGHT CONTENT ── -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Content header row (single line) -->
+      <div class="shrink-0 flex items-center justify-between gap-3 px-5 py-3 bg-[#f8f9fa] border-b border-[#dfdfdf]">
+        <div class="flex items-center gap-3 min-w-0">
+          <h2 class="text-[16px] font-semibold text-[#0a2440] whitespace-nowrap">
+            {{ activeTab === 'inbox' ? 'Inbox' : activeTab === 'rules' ? 'My Rules' : 'Settings' }}
+          </h2>
+          <span *ngIf="activeTab === 'inbox' && hasAnyAlerts" class="text-[13px] text-[#9ca3af] whitespace-nowrap">
+            {{ alertRows.length }} alert{{ alertRows.length === 1 ? '' : 's' }}
+          </span>
+          <span *ngIf="activeTab === 'rules' && hasRules" class="text-[13px] text-[#9ca3af] whitespace-nowrap">
+            {{ allRules.length }} rule{{ allRules.length === 1 ? '' : 's' }}
+          </span>
+        </div>
 
-        <!-- Email Digest -->
-        <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
-          <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Email Digest</h2>
-          <p class="text-[13px] text-[#6c757d] mb-4">Email digest frequency</p>
-          <label
-            *ngFor="let opt of [
-              { value: 'immediate', label: 'Immediate (individual emails per alert)' },
-              { value: 'daily', label: 'Daily digest (one summary email per day)' },
-              { value: 'weekly', label: 'Weekly digest (one summary email per week)' }
-            ]"
-            class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none"
+        <div class="flex items-center gap-3 shrink-0">
+          <button
+            *ngIf="activeTab === 'inbox'"
+            (click)="markAllRead()"
+            [disabled]="unreadCount === 0"
+            class="text-[13px] font-semibold text-[#6c757d] hover:text-[#0a2440] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
           >
-            <input
-              type="radio"
-              name="digest"
-              [value]="opt.value"
-              [(ngModel)]="settings.digest"
-              class="w-4 h-4 border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
-            />
-            <span class="text-[14px] text-[#0a2440]">{{ opt.label }}</span>
-          </label>
-        </section>
+            Mark All Read
+          </button>
 
-        <!-- Module Preferences -->
-        <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
-          <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Module Preferences</h2>
-          <p class="text-[13px] text-[#6c757d] mb-4">Receive alerts from these modules</p>
-          <div class="flex flex-col divide-y divide-[#f1f3f5]">
-            <div
-              *ngFor="let mod of settings.modules; let i = index"
-              class="flex items-center justify-between py-2.5"
-            >
-              <span class="text-[14px] text-[#0a2440]">{{ mod.label }}</span>
-              <button
-                (click)="toggleModule(i)"
-                role="switch"
-                [attr.aria-checked]="mod.enabled"
-                [class]="
-                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors ' +
-                  (mod.enabled ? 'bg-[#0861D9]' : 'bg-[#cbced4]')
-                "
+          <app-view-toggle
+            *ngIf="activeTab === 'inbox'"
+            [view]="inboxView"
+            (viewChange)="inboxView = $event"
+          ></app-view-toggle>
+          <app-view-toggle
+            *ngIf="activeTab === 'rules'"
+            [view]="rulesView"
+            (viewChange)="rulesView = $event"
+          ></app-view-toggle>
+        </div>
+      </div>
+
+      <!-- Scrollable content -->
+      <div class="flex-1 overflow-y-auto">
+        <!-- ════════════ TAB 1: INBOX ════════════ -->
+        <ng-container *ngIf="activeTab === 'inbox'">
+          <div class="px-5 py-4 pb-16">
+            <ng-container *ngIf="hasAnyAlerts; else emptyInbox">
+              <!-- ── Card layout (grouped by date) ── -->
+              <ng-container *ngIf="inboxView === 'card'">
+                <div *ngFor="let group of alertGroups" class="mb-6 fade-in">
+                  <!-- Hide Older group behind a toggle -->
+                  <ng-container *ngIf="!isOlderGroup(group) || showOlder">
+                    <!-- Date group header -->
+                    <div class="sticky top-0 z-10 flex items-center gap-3 py-2 bg-[#f8f9fa]">
+                      <span class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] whitespace-nowrap">
+                        {{ group.label }}
+                      </span>
+                      <div class="flex-1 h-px bg-[#e5e7eb]"></div>
+                    </div>
+
+                    <!-- Cards -->
+                    <div class="flex flex-col gap-3 mt-1">
+                      <app-alert-card
+                        *ngFor="let alert of group.alerts; trackBy: trackByAlert"
+                        [alert]="alert"
+                        (open)="onOpenAlert($event)"
+                        (acknowledge)="onAcknowledge($event)"
+                        (dismiss)="onDismiss($event)"
+                      ></app-alert-card>
+                    </div>
+                  </ng-container>
+                </div>
+
+                <!-- Load more (Older) -->
+                <div *ngIf="olderCount > 0 && !showOlder" class="flex justify-center pt-2">
+                  <button
+                    (click)="showOlder = true"
+                    class="px-4 py-2 text-[13px] font-semibold text-[#0861D9] hover:bg-[#e6effb] rounded-[6px] transition-colors"
+                  >
+                    Show {{ olderCount }} More
+                  </button>
+                </div>
+              </ng-container>
+
+              <!-- ── Table layout (flat) ── -->
+              <app-alert-table
+                *ngIf="inboxView === 'table'"
+                [alerts]="alertRows"
+                (open)="onOpenAlert($event)"
+                (acknowledge)="onAcknowledge($event)"
+                (dismiss)="onDismiss($event)"
+              ></app-alert-table>
+            </ng-container>
+
+            <!-- Empty state -->
+            <ng-template #emptyInbox>
+              <div class="flex flex-col items-center justify-center text-center py-24 fade-in">
+                <div class="relative w-16 h-16 flex items-center justify-center mb-4">
+                  <lucide-icon name="bell" [size]="64" color="#d1d5db" [strokeWidth]="1.25"></lucide-icon>
+                  <span
+                    class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#16A34A] flex items-center justify-center border-2 border-[#f8f9fa]"
+                  >
+                    <lucide-icon name="check" [size]="13" color="white" [strokeWidth]="3"></lucide-icon>
+                  </span>
+                </div>
+                <h3 class="text-[18px] font-semibold text-[#0a2440]">All caught up!</h3>
+                <p class="text-[14px] text-[#6c757d] max-w-[420px] mt-1.5 leading-relaxed">
+                  No new alerts. You'll see notifications here when actions are overdue, KPIs exceed
+                  thresholds, or scheduled reminders are triggered.
+                </p>
+              </div>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <!-- ════════════ TAB 2: MY RULES ════════════ -->
+        <ng-container *ngIf="activeTab === 'rules'">
+          <div class="px-5 py-5 pb-16 mx-auto w-full fade-in"
+            [ngClass]="rulesView === 'table' ? 'max-w-[1120px]' : 'max-w-[920px]'">
+            <ng-container *ngIf="hasRules; else emptyRules">
+              <!-- ── Card layout (grouped active / paused) ── -->
+              <ng-container *ngIf="rulesView === 'card'">
+                <!-- Active Rules -->
+                <div *ngIf="activeRules.length" class="mb-7">
+                  <h2 class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3">
+                    Active Rules
+                  </h2>
+                  <div class="flex flex-col gap-4">
+                    <app-rule-card
+                      *ngFor="let rule of activeRules; trackBy: trackByRule"
+                      [rule]="rule"
+                      (edit)="onEditRule($event)"
+                      (toggle)="onToggleRule($event)"
+                    ></app-rule-card>
+                  </div>
+                </div>
+
+                <!-- Paused Rules (collapsible) -->
+                <div *ngIf="pausedRules.length">
+                  <button
+                    (click)="showPausedRules = !showPausedRules"
+                    class="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3 hover:text-[#6c757d] transition-colors"
+                  >
+                    <lucide-icon
+                      [name]="showPausedRules ? 'chevron-down' : 'chevron-right'"
+                      [size]="14"
+                      [strokeWidth]="2.5"
+                    ></lucide-icon>
+                    Paused Rules ({{ pausedRules.length }})
+                  </button>
+                  <div *ngIf="showPausedRules" class="flex flex-col gap-4">
+                    <app-rule-card
+                      *ngFor="let rule of pausedRules; trackBy: trackByRule"
+                      [rule]="rule"
+                      (edit)="onEditRule($event)"
+                      (toggle)="onToggleRule($event)"
+                    ></app-rule-card>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- ── Table layout (all rules) ── -->
+              <app-rule-table
+                *ngIf="rulesView === 'table'"
+                [rules]="allRules"
+                (edit)="onEditRule($event)"
+                (toggle)="onToggleRule($event)"
+              ></app-rule-table>
+            </ng-container>
+
+            <!-- Empty state -->
+            <ng-template #emptyRules>
+              <div class="flex flex-col items-center justify-center text-center py-24">
+                <div class="w-12 h-12 rounded-full bg-[#f1f3f5] flex items-center justify-center mb-4">
+                  <lucide-icon name="settings" [size]="28" color="#9ca3af" [strokeWidth]="1.5"></lucide-icon>
+                </div>
+                <h3 class="text-[18px] font-semibold text-[#0a2440]">No alert rules configured</h3>
+                <p class="text-[14px] text-[#6c757d] max-w-[420px] mt-1.5 leading-relaxed mb-5">
+                  Create automated rules to get notified when KPIs exceed thresholds, actions become
+                  overdue, or inspections are approaching.
+                </p>
+                <button
+                  (click)="openCreateRule()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-[6px] border border-[#0861D9] text-[#0861D9] text-[13px] font-semibold hover:bg-[#e6effb] transition-colors"
+                >
+                  <lucide-icon name="plus" [size]="16" [strokeWidth]="2"></lucide-icon>
+                  Create Your First Rule
+                </button>
+              </div>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <!-- ════════════ TAB 3: SETTINGS ════════════ -->
+        <ng-container *ngIf="activeTab === 'settings'">
+          <div class="px-5 py-6 pb-16 max-w-[640px] mx-auto w-full fade-in">
+            <!-- Notification Preferences -->
+            <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
+              <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Notification Preferences</h2>
+              <p class="text-[13px] text-[#6c757d] mb-4">Default delivery channel</p>
+              <label class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="settings.inApp"
+                  class="w-4 h-4 rounded border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
+                />
+                <span class="text-[14px] text-[#0a2440]">In-app notification</span>
+              </label>
+              <label class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="settings.email"
+                  class="w-4 h-4 rounded border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
+                />
+                <span class="text-[14px] text-[#0a2440]">Email notifications</span>
+              </label>
+            </section>
+
+            <!-- Email Digest -->
+            <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
+              <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Email Digest</h2>
+              <p class="text-[13px] text-[#6c757d] mb-4">Email digest frequency</p>
+              <label
+                *ngFor="let opt of [
+                  { value: 'immediate', label: 'Immediate (individual emails per alert)' },
+                  { value: 'daily', label: 'Daily digest (one summary email per day)' },
+                  { value: 'weekly', label: 'Weekly digest (one summary email per week)' }
+                ]"
+                class="flex items-center gap-2.5 py-1.5 cursor-pointer select-none"
               >
-                <span
-                  [class]="
-                    'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ' +
-                    (mod.enabled ? 'translate-x-[18px]' : 'translate-x-0.5')
-                  "
-                ></span>
+                <input
+                  type="radio"
+                  name="digest"
+                  [value]="opt.value"
+                  [(ngModel)]="settings.digest"
+                  class="w-4 h-4 border-[#cecece] text-[#0861D9] accent-[#0861D9] cursor-pointer"
+                />
+                <span class="text-[14px] text-[#0a2440]">{{ opt.label }}</span>
+              </label>
+            </section>
+
+            <!-- Module Preferences -->
+            <section class="bg-white border border-[#dfdfdf] rounded-[8px] p-5 mb-5 shadow-sm">
+              <h2 class="text-[15px] font-semibold text-[#0a2440] mb-1">Module Preferences</h2>
+              <p class="text-[13px] text-[#6c757d] mb-4">Receive alerts from these modules</p>
+              <div class="flex flex-col divide-y divide-[#f1f3f5]">
+                <div
+                  *ngFor="let mod of settings.modules; let i = index"
+                  class="flex items-center justify-between py-2.5"
+                >
+                  <span class="text-[14px] text-[#0a2440]">{{ mod.label }}</span>
+                  <button
+                    (click)="toggleModule(i)"
+                    role="switch"
+                    [attr.aria-checked]="mod.enabled"
+                    [class]="
+                      'relative inline-flex h-5 w-9 items-center rounded-full transition-colors ' +
+                      (mod.enabled ? 'bg-[#0861D9]' : 'bg-[#cbced4]')
+                    "
+                  >
+                    <span
+                      [class]="
+                        'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ' +
+                        (mod.enabled ? 'translate-x-[18px]' : 'translate-x-0.5')
+                      "
+                    ></span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <div class="flex justify-end">
+              <button
+                (click)="savePreferences()"
+                class="flex items-center gap-2 px-5 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white text-[13px] font-semibold transition-colors shadow-sm"
+              >
+                Save Preferences
               </button>
             </div>
           </div>
-        </section>
-
-        <div class="flex justify-end">
-          <button
-            (click)="savePreferences()"
-            class="flex items-center gap-2 px-5 py-2 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white text-[13px] font-semibold transition-colors shadow-sm"
-          >
-            Save Preferences
-          </button>
-        </div>
+        </ng-container>
       </div>
-    </ng-container>
+    </div>
   </div>
+
+  <!-- Create New Rule Modal -->
+  <app-create-rule-modal
+    [isOpen]="isCreateRuleOpen"
+    (closed)="closeCreateRule()"
+    (ruleCreated)="onRuleCreated($event)">
+  </app-create-rule-modal>
 </div>
