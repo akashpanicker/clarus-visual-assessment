@@ -1,0 +1,80 @@
+<div class="popup-container">
+  <div class="popup-header bm-flx-row" style="min-height: 5vh">
+    <div class="bm-flx">
+      {{ 'Configure Dropdown Options' | translate }}
+    </div>
+
+    <div class="bm-flx-row bm-flx-50 bm-flx-e-c bm-flx-gap-16">
+      <i class="material-symbols-outlined" (click)="closePopup()">close</i>
+    </div>
+  </div>
+
+  <div class="popup-content bm-flx-column scroll-container" style="min-height: 45vh; max-height: 65vh">
+    <div class="bm-flx-row bm-flx-sb-c">
+      <div class="bm-flx-row bm-flx-gap-16">
+        @if (isEdit) {
+          <button mat-raised-button [color]="'primary'" (click)="insertOption()">
+            {{ 'Add' | translate }}
+          </button>
+        }
+        <button mat-raised-button [color]="isEdit ? '' : 'primary'" (click)="handleEdit()">
+          {{ isEdit ? 'Cancel' : ('Edit' | translate) }}
+        </button>
+      </div>
+
+      @if (isEdit) {
+        <div class="bm-flx-row bm-flx-gap-16">
+          <button mat-raised-button (click)="translateLabelAttrs()">Translate</button>
+          @if (isReviewed) {
+            <button mat-raised-button color="" (click)="isReviewed = !isReviewed">
+              {{ 'Back' | translate }}
+            </button>
+            <button mat-raised-button color="accent" (click)="saveOptions()">
+              {{ (attributeDetail.id ? 'Save' : 'Confirm & Save') | translate }}
+            </button>
+          } @else {
+            <button mat-raised-button color="primary" (click)="reviewOptions()">
+              {{ 'Review' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <bizm-table
+      [headerTemplate]="headerTemplate"
+      [bodyTemplate]="bodyTemplate"
+      [values]="attributeDetail.dropdown_values"
+      [tableUiModel]="tableUiModel"
+      (editCallback)="insertOption()"
+    ></bizm-table>
+    <ng-template #headerTemplate>
+      <tr>
+        @for (item of fields; track $index) {
+          <th>{{ item.label }}</th>
+        }
+        @if (isEdit) {
+        <th></th>}
+      </tr>
+    </ng-template>
+
+    <ng-template #bodyTemplate let-row="item" let-colspan="colspan">
+      <tr>
+        @for (item of fields; track $index) {
+          <td>
+            @if (isEdit) {
+              <mat-form-field appearance="fill">
+                <input matInput type="text" [(ngModel)]="row[item.field]" />
+              </mat-form-field>
+            } @else {
+              {{ row[item.field] }}
+            }
+          </td>
+        }
+        @if (isEdit) {
+        <td><i class="material-symbols-outlined action-icon delete" matTooltip="Delete" (click)="deleteOption(row)"> delete </i></td>}
+      </tr>
+    </ng-template>
+  </div>
+
+  <div class="popup-footer" style="min-height: 5vh; max-height: 5vh"></div>
+</div>

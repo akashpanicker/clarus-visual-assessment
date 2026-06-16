@@ -1,0 +1,27 @@
+@for (menuInfo of filteredMenuTree; track menuInfo) {
+  <div class="menu-container">
+    <div class="menu-item" [ngClass]="{'menu-collapsed' : !showSubmenu[menuInfo.name]}"
+      (click)="toggleSubmenu(menuInfo.name)">
+      <div class="menu-title">
+        <span class="material-symbols-outlined" style="padding-right: 4px;">
+          {{ showSubmenu[menuInfo.name] ? 'expand_less' : 'expand_more' }}
+        </span>
+        <span class="capitalize">{{ menuInfo.title }}</span>
+      </div>
+    </div>
+
+    @if (showSubmenu[menuInfo.name]) {
+      <div class="submenu">
+        @for (sub of menuInfo.submenus; track sub) {
+          <div class="submenu-item bm-flx-row" [class.selected]="isSelected(sub.routeMenu || menuInfo.name, sub.key)"
+            (click)="navigate(sub.routeMenu || menuInfo.name, sub.key)">
+            <div class="bm-flx">{{ sub.label | translate }}</div>
+            @if (sub.icon) {
+              <i class="material-symbols-outlined icn-role">{{ sub.icon }}</i>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,36 @@
+<mat-form-field>
+  <mat-label>{{ label }}</mat-label>
+  <input matInput readonly [disabled]="disabled" [value]="displayValue" (click)="openPicker()" />
+  <mat-datepicker-toggle matSuffix (click)="openPicker()">
+    <mat-icon class="icn-large"> today </mat-icon>
+  </mat-datepicker-toggle>
+</mat-form-field>
+
+<ng-template #pickerTemplate>
+  <div class="picker-container" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+    <mat-calendar [dateFilter]="dateFilter" [selected]="selectedDate" (selectedChange)="onDateChange($event)"> </mat-calendar>
+
+    <div class="time-section">
+      <div class="time-label">{{ 'HTML_FORM_FIELDS.SELECT_TIME' | translate }}</div>
+      <div class="bm-flx-row bm-flx bm-flx-c-c bm-flx-gap-8">
+        <mat-form-field class="bm-flx-30">
+          <mat-label>{{ 'HTML_FORM_FIELDS.HOURS' | translate }}</mat-label>
+          <input matInput type="number" min="1" max="12" [(ngModel)]="hour12" (ngModelChange)="emitValue()" (blur)="validateHour()" />
+        </mat-form-field>
+
+        <mat-form-field class="bm-flx-30">
+          <mat-label>{{ 'HTML_FORM_FIELDS.MINUTES' | translate }}</mat-label>
+          <input matInput type="number" min="0" max="59" [(ngModel)]="minutes" (ngModelChange)="emitValue()" (blur)="validateMinutes()" />
+        </mat-form-field>
+
+        <mat-form-field class="bm-flx-30">
+          <mat-label>{{ 'HTML_FORM_FIELDS.AM_PM' | translate }}</mat-label>
+          <mat-select [(ngModel)]="meridian" (ngModelChange)="emitValue()">
+            <mat-option value="AM">{{ 'HTML_FORM_FIELDS.AM' | translate }}</mat-option>
+            <mat-option value="PM">{{ 'HTML_FORM_FIELDS.PM' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+</ng-template>

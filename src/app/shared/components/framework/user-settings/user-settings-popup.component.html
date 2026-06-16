@@ -1,0 +1,50 @@
+<div class="popup-container">
+  <div class="popup-header bm-flx-row">
+    <div class="bm-flx">User Settings</div>
+    <i class="material-symbols-outlined pointer" (click)="close()">close</i>
+  </div>
+
+  <div class="popup-content">
+    <div class="bm-flx-col" style="gap: 4px">
+      <mat-form-field appearance="outline" style="width: 100%; padding: 16px 24px">
+        <mat-label>Default Language</mat-label>
+        <mat-select [(ngModel)]="selectedLanguage">
+          @for (lang of languages; track lang.id) {
+            <mat-option [value]="lang.setting_value">{{ lang.display_label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" style="width: 100%; padding: 16px 24px">
+        <mat-label>Timezone
+          <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; cursor: help;"
+            matTooltip="Sets your local timezone for displaying dates and times across the application (e.g., reports, emails, action logs)."
+            matTooltipPosition="right">help</i>
+        </mat-label>
+        <mat-select [(ngModel)]="selectedTimezone">
+          @for (tz of timezones; track tz.id) {
+            <mat-option [value]="tz.setting_value">{{ tz.display_label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" style="width: 100%; padding: 16px 24px">
+        <mat-label>Locale
+          <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; cursor: help;"
+            matTooltip="Controls the date and number format (e.g., MM/DD/YYYY for en-US, DD/MM/YYYY for en-GB)."
+            matTooltipPosition="right">help</i>
+        </mat-label>
+        <mat-select [(ngModel)]="selectedLocale">
+          @for (loc of locales; track loc.id) {
+            <mat-option [value]="loc.setting_value">{{ loc.display_label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="popup-footer">
+    <button mat-raised-button (click)="close()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="save()">Save</button>
+  </div>
+</div>

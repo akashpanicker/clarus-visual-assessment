@@ -1,0 +1,75 @@
+@if (tableUiModel) {
+  <bizm-table
+    [bodyTemplate]="bodyTemplate"
+    [headerTemplate]="headerTemplate"
+    [tableUiModel]="tableUiModel"
+    [values]="data"
+    (saveCallback)="saveSections()"
+    (translateCallback)="translateSections()"
+    (insertCallback)="insertCallback($event)"
+  >
+  </bizm-table>
+}
+
+<!-- Header Template -->
+<ng-template #headerTemplate>
+  @if (tableUiModel._isEdit || tableUiModel._isReview) {
+    <th style="width: 50px"></th>
+  }
+  <th bm-field="sort_order" style="width: 80px; text-align: right">Sort Order</th>
+  <th bm-field="id" style="width: 60px">Id</th>
+  <th bm-field="lang_section_label_en" style="width: 250px">Section Label (EN)</th>
+  <th bm-field="lang_section_label_pt" style="width: 250px">Section Label (PT)</th>
+  @if (tabOptions.length) {
+    <th bm-field="tab_key" style="width: 200px">Tab / Screen Name</th>
+  }
+</ng-template>
+
+<!-- Body Template -->
+<ng-template #bodyTemplate let-item="item" let-i="ri" let-isEdit="tableEdit" let-isReview="tableReview">
+  @if (isEdit || isReview) {
+    <td>
+      <i cdkDragHandle class="material-symbols-outlined pointer margin-b-10">reorder</i>
+    </td>
+  }
+
+  <td style="text-align: right">{{ item.sort_order }}</td>
+
+  <td style="text-align: right">{{ item.id }}</td>
+
+  @if (!isEdit) {
+    <td>{{ item.lang_section_label_en }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill">
+        <input matInput [(ngModel)]="item.lang_section_label_en" />
+      </mat-form-field>
+    </td>
+  }
+
+  @if (!isEdit) {
+    <td>{{ item.lang_section_label_pt }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill">
+        <input matInput [(ngModel)]="item.lang_section_label_pt" />
+      </mat-form-field>
+    </td>
+  }
+
+  @if (tabOptions.length) {
+    @if (!isEdit) {
+      <td>{{ getTabLabel(item.tab_key) }}</td>
+    } @else {
+      <td>
+        <mat-form-field appearance="fill" style="width: 100%">
+          <mat-select [(ngModel)]="item.tab_key" placeholder="Select Tab">
+            @for (tab of tabOptions; track tab.value) {
+              <mat-option [value]="tab.value">{{ tab.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </td>
+    }
+  }
+</ng-template>

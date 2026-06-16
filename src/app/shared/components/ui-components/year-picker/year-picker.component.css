@@ -1,0 +1,82 @@
+::ng-deep .mat-calendar-body-cell.range-middle .mat-calendar-body-cell-content {
+  background-color: rgba(63, 81, 181, 0.15);
+  border-radius: 0;
+}
+
+::ng-deep .mat-calendar-body-cell.range-start .mat-calendar-body-cell-content,
+::ng-deep .mat-calendar-body-cell.mat-calendar-body-selected.range-start .mat-calendar-body-cell-content {
+  background-color: #3f51b5 !important;
+  color: white !important;
+  border-radius: 18px;
+}
+
+::ng-deep .mat-calendar-body-cell.range-end .mat-calendar-body-cell-content,
+::ng-deep .mat-calendar-body-cell.mat-calendar-body-selected.range-end .mat-calendar-body-cell-content {
+  background-color: #3f51b5 !important;
+  color: white !important;
+  border-radius: 18px;
+}
+.year-popup-card {
+  margin-top: 10px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  z-index: 1000;
+}
+
+.picker-label {
+  color: #0f1011;
+  padding: 2px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.mat-calendar {
+  width: 100%;
+  min-width: 100%;
+}
+
+.mat-calendar-header {
+  padding: 2px 3px;
+}
+
+.mat-calendar-body {
+  padding: 4px 0;
+}
+
+.mat-calendar-body-cell {
+  width: 60px;
+  height: 44px;
+}
+
+.mat-calendar-body-cell-content {
+  width: 56px;
+  height: 36px;
+  line-height: 36px;
+  font-size: 12px;
+  border-radius: 18px;
+  margin: auto;
+  transition:
+    background 0.2s,
+    border 0.2s;
+}
+
+.mat-calendar-body-cell-content::before {
+  display: none;
+}
+
+.mat-calendar-body-cell-content:hover {
+  background: rgba(30, 136, 229, 0.08);
+}
+
+.mat-calendar-month-view,
+.mat-calendar-year-view {
+  display: none !important;
+}
+
+.mat-calendar-multi-year-view {
+  display: block !important;
+}

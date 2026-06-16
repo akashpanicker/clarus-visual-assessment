@@ -1,0 +1,25 @@
+<div class="popup-container">
+  <div class="bm-flx-row">
+    <div class="popup-header bm-flx-100">{{ title }}</div>
+    <i class="material-symbols-outlined pointer popup-header" (click)="onDismiss()">close</i>
+  </div>
+
+  <div class="popup-content">
+    <div class="bold message-text">{{ message }}</div>
+  </div>
+
+  <div class="popup-footer">
+    @if (!action) {
+      <div>
+        <button mat-button (click)="onDismiss()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="onConfirm()" style="margin-left: 12px">Confirm</button>
+      </div>
+    }
+
+    @if (action === 'ALERT') {
+      <div>
+        <button mat-raised-button color="primary" (click)="onConfirm()">OK</button>
+      </div>
+    }
+  </div>
+</div>

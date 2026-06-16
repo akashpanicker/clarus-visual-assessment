@@ -13,10 +13,12 @@
           <lucide-icon name="search" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
         </button>
         <div class="flex items-center">
-          <button title="Add Bookmark" class="flex items-center gap-2.5 p-1.5 rounded-l-[4px] border border-[#cecece] hover:bg-gray-50 transition-colors">
+          <button title="Add Bookmark"
+            class="flex items-center gap-2.5 p-1.5 rounded-l-[4px] border border-[#cecece] hover:bg-gray-50 transition-colors">
             <lucide-icon name="bookmark" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
           </button>
-          <button title="Show Bookmark" class="flex items-center gap-2.5 p-1.5 rounded-r-[4px] border-t border-b border-r border-[#cecece] hover:bg-gray-50 transition-colors">
+          <button title="Show Bookmark"
+            class="flex items-center gap-2.5 p-1.5 rounded-r-[4px] border-t border-b border-r border-[#cecece] hover:bg-gray-50 transition-colors">
             <lucide-icon name="chevron-down" [size]="20" color="#505258" [strokeWidth]="1.5"></lucide-icon>
           </button>
         </div>
@@ -36,12 +38,10 @@
 
   <div class="flex flex-1 overflow-hidden">
     <!-- ── Left Sidebar ─────────────────────────────────────────────── -->
-    <aside class="w-[45px] shrink-0 bg-white border-r border-[#dfdfdf] flex flex-col gap-3 py-2 px-[7.5px] overflow-y-auto">
-      <button
-        *ngFor="let item of sidebarItems"
-        [title]="item.label"
-        [class]="'relative flex items-center justify-center rounded-[6px] size-[30px] transition-colors shrink-0 ' + (item.active ? 'bg-[#e6effb]' : 'hover:bg-gray-50')"
-      >
+    <aside
+      class="w-[45px] shrink-0 bg-white border-r border-[#dfdfdf] flex flex-col gap-3 py-2 px-[7.5px] overflow-y-auto">
+      <button *ngFor="let item of sidebarItems" [title]="item.label" (click)="navigate(item)"
+        [class]="'relative flex items-center justify-center rounded-[6px] size-[30px] transition-colors shrink-0 ' + (item.active ? 'bg-[#e6effb]' : 'hover:bg-gray-50')">
         <app-sidebar-icon [name]="item.icon" [style.color]="item.active ? '#0861D9' : '#6c757d'"></app-sidebar-icon>
       </button>
     </aside>
@@ -50,23 +50,14 @@
       <!-- Breadcrumbs -->
       <div class="flex items-center px-5 py-2 border-b border-[#dfdfdf] bg-white shrink-0 overflow-x-auto">
         <div *ngFor="let crumb of breadcrumbs; let i = index; let last = last" class="flex items-center shrink-0">
-          <div
-            class="flex items-center gap-2 px-[9px] py-[5px] rounded-lg cursor-pointer"
-            [style.background]="crumb.pillBg"
-            [style.border]="'1px solid ' + crumb.pillBorder"
-            [style.boxShadow]="crumb.isActive ? '0 0 0 3px rgba(13,110,253,0.15)' : 'none'"
-          >
-            <span
-              class="text-[12px] font-semibold leading-4 whitespace-nowrap"
-              [style.color]="crumb.textColor"
-            >
+          <div class="flex items-center gap-2 px-[9px] py-[5px] rounded-lg cursor-pointer"
+            [style.background]="crumb.pillBg" [style.border]="'1px solid ' + crumb.pillBorder"
+            [style.boxShadow]="crumb.isActive ? '0 0 0 3px rgba(13,110,253,0.15)' : 'none'">
+            <span class="text-[12px] font-semibold leading-4 whitespace-nowrap" [style.color]="crumb.textColor">
               {{ crumb.label }}
             </span>
-            <span
-              class="text-[12px] font-semibold px-1.5 py-0.5 rounded-xl whitespace-nowrap"
-              [style.color]="crumb.tagColor"
-              [style.background]="crumb.tagBg"
-            >
+            <span class="text-[12px] font-semibold px-1.5 py-0.5 rounded-xl whitespace-nowrap"
+              [style.color]="crumb.tagColor" [style.background]="crumb.tagBg">
               {{ crumb.tag }}
             </span>
           </div>
@@ -81,7 +72,7 @@
 
   <!-- Full Screen Viewer Overlay -->
   <app-full-screen-viewer></app-full-screen-viewer>
-  
+
   <!-- Upload Modal Overlay -->
   <app-upload-modal></app-upload-modal>
 </div>

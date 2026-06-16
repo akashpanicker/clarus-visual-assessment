@@ -1,0 +1,111 @@
+<div class="bm-flx-row" style="background: #f9f9f9">
+  <mat-stepper
+    #stepper
+    [selectedIndex]="levelUtil.stepperIndex"
+    (selectedIndexChange)="selectedIndexChange($event)"
+    class="bm-flx icue-stepper"
+    [ngClass]="{ 'hide-mat-stepper-number': !hasLevelNumber }"
+    style="background: #f9f9f9; border: 1px solid #0000001a"
+    [ngStyle]="{ 'pointer-events': isReadOnly ? 'none' : '' }"
+  >
+    @for (levelDto of levelUtil.levelDtos; track levelDto; let i = $index) {
+      @if ((!levelNumber && levelDto.is_visible) || (levelNumber && levelDto.is_visible && levelDto.current_level_number < levelNumber)) {
+        <mat-step [stepControl]="levelFormGroup" [completed]="this.levelUtil.stepperIndex > levelUtil.visibleLevels?.indexOf(i)">
+          <ng-template matStepLabel>
+            @if (levelDto.level_config) {
+              <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center">
+                @if (levelDto.children && levelDto.children.length > 1 && !isReadOnly) {
+                  <div
+                    class="bm-flx-row step-title"
+                    [matMenuTriggerFor]="subtitleMenu"
+                    (menuOpened)="isMenuOpen = true"
+                    (menuClosed)="isMenuOpen = false"
+                  >
+                    <span> {{ levelDto.level_config['lang_level_name_' + lang] }}</span>
+
+                    <span class="material-symbols-outlined pointer cl-accent-text"> keyboard_arrow_down </span>
+                  </div>
+                  <mat-menu #subtitleMenu="matMenu">
+                    @for (option of levelDto.children; track option; let cldIndex = $index) {
+                      <div class="bm-flx-row bm-flx-c-c">
+                        @if (i !== 0 && isMultiSelect) {
+                          <span (click)="onEntitySelection(i, cldIndex)" class="material-symbols-outlined pointer" style="font-size: 18px">{{
+                            option.is_selected ? 'check_box' : 'check_box_outline_blank'
+                          }}</span>
+                        }
+                        <button mat-menu-item (click)="onEntitySelection(i, cldIndex)">{{ option['lang_name_' + lang] }}</button>
+                      </div>
+                    }
+                  </mat-menu>
+                } @else {
+                  <div class="bm-flx-row step-title">
+                    @if (levelDto.level_config) {
+                      <span> {{ levelDto.level_config['lang_level_name_' + lang] }} </span>
+                    }
+                  </div>
+                }
+
+                <div class="step-subtitle cl-accent-text" [ngClass]="{ 'cl-step-active': levelUtil.visibleLevels[levelUtil.stepperIndex] === i }">
+                  @if (shouldShowSubtitle(i)) {
+                    {{
+                      selectedEntityNames && levelUtil.levelDtoActive.current_level_number - 1 === i
+                        ? selectedEntityNames
+                        : levelDto.level_detail_selected
+                          ? levelDto.level_detail_selected['lang_name_' + lang]
+                          : 'Not Selected'
+                    }}
+                  }
+                </div>
+              </div>
+            }
+          </ng-template>
+        </mat-step>
+      }
+    }
+    @if (hasComponentLevel) {
+      <mat-step [stepControl]="levelFormGroup" [completed]="levelUtil.stepperIndex === levelUtil.visibleLevels.length">
+        <ng-template matStepLabel>
+          @if (!hasComponentMenu) {
+            <div>Components</div>
+          }
+          @if (hasComponentMenu) {
+            <div>
+              @if (levelUtil.parentComps && levelUtil.parentComps.length > 1) {
+                <div class="bm-flx-row bm-flx-c-c step-title" [matMenuTriggerFor]="subtitleMenu">
+                  <span> Components </span>
+                  <span class="material-symbols-outlined pointer cl-accent-text"> keyboard_arrow_down </span>
+                </div>
+                <mat-menu #subtitleMenu="matMenu">
+                  @for (comp of levelUtil.parentComps; track comp) {
+                    <button mat-menu-item (click)="fetchComponentInfo(comp)">
+                      <span class="bm-flx-row bm-flx bm-flx-sb-c">
+                        <span class="bm-flx-80">{{ comp.tag_number }}</span>
+                        @if (comp.children?.length) {
+                          <span class="material-symbols-outlined pointer bm-flx-row bm-flx-end-end">account_tree</span>
+                        }
+                      </span>
+                    </button>
+                  }
+                </mat-menu>
+                <div class="step-subtitle cl-accent-text" [ngClass]="{ 'cl-step-active': levelUtil.stepperIndex === levelUtil.visibleLevels.length }">
+                  {{ levelUtil.selectedParentComp?.tag_number }}
+                </div>
+              } @else {
+                <div class="bm-flx-row bm-flx-c-c step-title">Components</div>
+                <div class="step-subtitle cl-accent-text" [ngClass]="{ 'cl-step-active': levelUtil.stepperIndex === levelUtil.visibleLevels.length }">
+                  {{ levelUtil.selectedParentComp?.tag_number }}
+                </div>
+              }
+            </div>
+          }
+        </ng-template>
+      </mat-step>
+    }
+
+    <ng-template matStepperIcon="edit" let-index="index" style="font-size: 10px">
+      <span style="font-size: 10px; font-weight: 700">
+        {{ index + 1 }}
+      </span>
+    </ng-template>
+  </mat-stepper>
+</div>

@@ -25,8 +25,8 @@ interface Breadcrumb {
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterOutlet, 
+    CommonModule,
+    RouterOutlet,
     LogoMarkComponent,
     LogoTextComponent,
     SidebarIconComponent,
@@ -38,20 +38,21 @@ interface Breadcrumb {
   templateUrl: './app.component.html'
 })
 export class AppComponent {
-  currentScreen: 'gallery' | 'timeline' | 'comparison' = 'gallery';
+  currentScreen: 'gallery' | 'timeline' | 'comparison' | 'alerts' = 'gallery';
   selectedSubLocation: string = '';
 
   sidebarItems = [
-    { icon: 'equipment', label: "Equipment", active: false },
-    { icon: 'risk', label: "Risk Assessment", active: false },
-    { icon: 'action', label: "Action", active: false },
-    { icon: 'document', label: "Document", active: false },
-    { icon: 'inspection', label: "Inspection", active: false },
-    { icon: 'kpi', label: "KPI", active: false },
-    { icon: 'metrics', label: "Metrics", active: false },
-    { icon: 'inventory', label: "Inventory", active: false },
-    { icon: 'subsea', label: "Subsea", active: false },
-    { icon: 'camera', label: "Visual Assessment", active: true },
+    { icon: 'equipment', label: "Equipment", active: false, route: '' },
+    { icon: 'risk', label: "Risk Assessment", active: false, route: '' },
+    { icon: 'action', label: "Action", active: false, route: '' },
+    { icon: 'document', label: "Document", active: false, route: '' },
+    { icon: 'inspection', label: "Inspection", active: false, route: '' },
+    { icon: 'kpi', label: "KPI", active: false, route: '' },
+    { icon: 'metrics', label: "Metrics", active: false, route: '' },
+    { icon: 'inventory', label: "Inventory", active: false, route: '' },
+    { icon: 'subsea', label: "Subsea", active: false, route: '' },
+    { icon: 'camera', label: "Visual Assessment", active: true, route: '/gallery' },
+    { icon: 'alert', label: "Alert Center", active: false, route: '/alerts' },
   ];
 
   breadcrumbs: Breadcrumb[] = [];
@@ -61,8 +62,11 @@ export class AppComponent {
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: any) => {
       const url = event.urlAfterRedirects;
-      
-      if (url.includes('/timeline/')) {
+
+      if (url.includes('/alerts')) {
+        this.currentScreen = 'alerts';
+        this.selectedSubLocation = '';
+      } else if (url.includes('/timeline/')) {
         this.currentScreen = 'timeline';
         const parts = url.split('/');
         this.selectedSubLocation = decodeURIComponent(parts[parts.length - 1]);
@@ -72,14 +76,48 @@ export class AppComponent {
         this.currentScreen = 'gallery';
         this.selectedSubLocation = '';
       }
-      
+
+      this.updateActiveSidebar();
       this.updateBreadcrumbs();
     });
-    
+
     this.updateBreadcrumbs();
   }
 
+  navigate(item: { route: string }) {
+    if (item.route) {
+      this.router.navigateByUrl(item.route);
+    }
+  }
+
+  updateActiveSidebar() {
+    const isAlerts = this.currentScreen === 'alerts';
+    this.sidebarItems.forEach(item => {
+      if (item.route === '/alerts') {
+        item.active = isAlerts;
+      } else if (item.route === '/gallery') {
+        item.active = !isAlerts;
+      }
+    });
+  }
+
   updateBreadcrumbs() {
+    if (this.currentScreen === 'alerts') {
+      this.breadcrumbs = [
+        {
+          label: "Alert Center",
+          tag: "Module",
+          pillBg: "#e6effb",
+          pillBorder: "#0861D9",
+          textColor: "#0861D9",
+          tagColor: "#0861D9",
+          tagBg: "#cce4f7",
+          isActive: true,
+        },
+      ];
+      return;
+    }
+
     this.breadcrumbs = [
       {
         label: "Platform A",

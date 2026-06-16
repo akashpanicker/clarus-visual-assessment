@@ -1,0 +1,27 @@
+<div class="popup-container">
+    <div class="popup-header bm-flx-row">
+        <div class="bm-flx">{{ 'I18N_RISK_CHART.THREAT_TYPE_LEGEND' | translate }}</div>
+        <i class="material-symbols-outlined pointer" (click)="closePopup()">close</i>
+    </div>
+    <div class="popup-content" style="overflow-y: auto; height: 70vh; border-bottom: none;">
+        @if (threatList?.length) {
+        <bizm-table [tableUiModel]="tableUiModel" [values]="threatList" [headerTemplate]="headerTemplate"
+            [bodyTemplate]="bodyTemplate"></bizm-table>
+        }
+    </div>
+</div>
+
+<ng-template #headerTemplate>
+    <th>{{ 'I18N_RISK_CHART.THREAT_TYPE_NAME' | translate }}</th>
+    <th>{{ 'I18N_RISK_CHART.ABBREVIATION' | translate }}</th>
+</ng-template>
+
+
+<ng-template #bodyTemplate let-item="item">
+    <td>{{ item.name }}</td>
+    <td>
+        <span style="padding: 4px 10px; border-radius: 20px; color: white;" [style.background]="item.color">
+            {{ item.abbreviation }}
+        </span>
+    </td>
+</ng-template>

@@ -1,0 +1,48 @@
+<div class="logo-upload-container">
+  <div class="popup-header">
+    <span>Upload Client Logo</span>
+    <span class="material-symbols-outlined close-btn" (click)="onClose()">close</span>
+  </div>
+
+  <div class="popup-content">
+    @if (!imagePreview) {
+      <!-- File Input with Drag and Drop -->
+      <div class="upload-section">
+        <input type="file" #fileInput accept="image/*" (change)="onFileSelected($event)" style="display: none" />
+        <div
+          class="upload-area"
+          [class.drag-over]="isDragOver"
+          (click)="fileInput.click()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <span class="material-symbols-outlined">cloud_upload</span>
+          <p>Drag and drop an image here</p>
+          <p class="or-text">or</p>
+          <p class="click-text">Click to select a file</p>
+          <p class="hint">PNG, JPG, GIF (max 2MB)</p>
+        </div>
+      </div>
+    } @else {
+      <!-- Image Preview -->
+      <div class="preview-section">
+        <div class="preview-container">
+          <img [src]="imagePreview" alt="Preview" />
+        </div>
+
+        <button class="change-image-btn" (click)="clearImage()">
+          <span class="material-symbols-outlined">refresh</span>
+          Change Image
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="popup-footer">
+    <button mat-button (click)="onClose()">Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!selectedFile || isSaving" (click)="saveLogo()">
+      {{ isSaving ? 'Saving...' : 'Save Logo' }}
+    </button>
+  </div>
+</div>

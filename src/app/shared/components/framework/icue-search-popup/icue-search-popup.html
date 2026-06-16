@@ -1,0 +1,37 @@
+<div class="popup-container">
+  <div class="popup-header bm-flx-row bm-flx-sb-c">
+    <div class="bm-flx">
+      {{ 'Component Search Result' }}
+    </div>
+    <span>
+      <i class="material-symbols-outlined pointer" (click)="closePopup()">close</i>
+    </span>
+  </div>
+
+  <div class="popup-content" style="overflow-y: auto; height: 65vh">
+    @if (searchResults?.length) {
+      <bizm-table [tableUiModel]="tableUiModel" [values]="searchResults" [headerTemplate]="headerTemplate" [bodyTemplate]="bodyTemplate">
+      </bizm-table>
+    }
+  </div>
+</div>
+
+<ng-template #headerTemplate>
+  @for (level of levels; track level) {
+    <th style="max-width: 150px" [bm-field]="level.lang_level_name_en">
+      {{ level[`lang_level_name_${lang}`] }}
+    </th>
+  }
+  <th bm-field="tag_number">{{ 'I18N_LIST_VIEW.TAG_NUMBER' | translate }}</th>
+</ng-template>
+
+<ng-template #bodyTemplate let-item="item">
+  @for (level of levels; track level) {
+    <td>
+      {{ item[level.lang_level_name_en] || '-' }}
+    </td>
+  }
+  <td (click)="onTagClick(item)" class="link underline">
+    {{ item.tag_number || '-' }}
+  </td>
+</ng-template>

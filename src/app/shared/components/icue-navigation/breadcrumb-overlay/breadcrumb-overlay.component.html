@@ -1,0 +1,145 @@
+<div class="component-dropdown" (click)="$event.stopPropagation()">
+  <div class="component-dropdown-header">
+    <div class="bm-flx-row">
+      <div class="bm-flx-90"></div>
+      <div class="bm-flx-5">
+        <i class="material-symbols-outlined clear-btn pointer" (click)="confirmSelection()" matTooltip="Confirm Selection">check</i>
+      </div>
+      <div class="bm-flx-5">
+        <i class="material-symbols-outlined clear-btn pointer" (click)="clearFilters()" matTooltip="Clear Filter">filter_alt_off</i>
+      </div>
+      <div class="bm-flx-2">
+        <button type="button" class="close-btn" (click)="onClose()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dropdown-sections">
+    <!-- Equipment Types -->
+    <div class="dropdown-section">
+      <div class="section-header">
+        <span class="material-symbols-outlined">memory</span>
+        <span>Equipment Types</span>
+      </div>
+      <div class="search-box">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="text" [(ngModel)]="equipmentTypeFilter" placeholder="Search equipment types..." class="search-input" />
+      </div>
+      <div class="options-list">
+        @for (equipmentType of getFilteredEquipmentTypes(); track equipmentType.id) {
+          <div
+            class="option-item"
+            [ngClass]="{ selected: tempSelectedEquipmentType?.id === equipmentType.id }"
+            (click)="onEquipmentTypeSelect(equipmentType)"
+            (dblclick)="onEquipmentTypeDoubleClick(equipmentType)"
+          >
+            <span class="material-symbols-outlined">memory</span>
+            <span>{{ equipmentType.name }}</span>
+          </div>
+        } @empty {
+          <div class="no-items">No equipment types found</div>
+        }
+      </div>
+    </div>
+
+    <!-- Components -->
+    <div class="dropdown-section">
+      <div class="section-header">
+        <span class="material-symbols-outlined">widgets</span>
+        <span>Components</span>
+      </div>
+      <div class="search-box">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="text" [(ngModel)]="componentFilter" placeholder="Search components..." class="search-input" />
+      </div>
+      <div class="options-list">
+        @for (component of getFilteredComponents(); track component.id) {
+          <div
+            class="option-item"
+            [ngClass]="{ selected: tempSelectedComponent?.id === component.id }"
+            (click)="onComponentSelect(component)"
+            (dblclick)="onComponentDoubleClick(component)"
+          >
+            <span class="material-symbols-outlined">widgets</span>
+            <div class="item-content">
+              <span class="item-name">{{ component.tag_number }}</span>
+              @if (component.equipment_type_name) {
+                <span class="item-meta">{{ component.equipment_type_name }}</span>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="no-items">
+            @if (tempSelectedEquipmentType) {
+              No components found for selected equipment type
+            } @else {
+              Select an equipment type to see components
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Sub Components -->
+    <div class="dropdown-section">
+      <div class="section-header">
+        <span class="material-symbols-outlined">account_tree</span>
+        <span>Sub Components</span>
+      </div>
+      <div class="search-box">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input
+          type="text"
+          [(ngModel)]="subComponentFilter"
+          placeholder="Search sub components..."
+          class="search-input"
+          [disabled]="!tempSelectedComponent"
+        />
+      </div>
+      <div class="options-list">
+        @if (!tempSelectedComponent) {
+          <div class="no-selection">
+            <span class="material-symbols-outlined">account_tree</span>
+            <span>Select a component first</span>
+          </div>
+        } @else {
+          @if (getFilteredSubComponentsTree().length === 0) {
+            <div class="no-items">No sub components found for selected component</div>
+          } @else {
+            @for (subComponent of getFilteredSubComponentsTree(); track subComponent.id) {
+              <ng-container *ngTemplateOutlet="treeNode; context: { $implicit: subComponent }"></ng-container>
+            }
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #treeNode let-node>
+  <div
+    class="option-item"
+    [ngClass]="{ selected: tempSelectedSubComponent?.id === node.id }"
+    (click)="onSubComponentSelect(node)"
+    (dblclick)="onSubComponentDoubleClick(node)"
+  >
+    @if (hasChildren(node)) {
+      <span class="material-symbols-outlined toggle-icon" (click)="toggleExpand(node); $event.stopPropagation()">
+        {{ expandedNodes.has(node.id) ? 'expand_less' : 'expand_more' }}
+      </span>
+    } @else {
+      <span class="material-symbols-outlined toggle-placeholder"></span>
+    }
+    <span class="material-symbols-outlined">account_tree</span>
+    <span>{{ node.tag_number }}</span>
+  </div>
+  @if (expandedNodes.has(node.id) && hasChildren(node)) {
+    <div class="nested">
+      @for (child of node.children; track child.id) {
+        <ng-container *ngTemplateOutlet="treeNode; context: { $implicit: child }"></ng-container>
+      }
+    </div>
+  }
+</ng-template>

@@ -1,0 +1,37 @@
+.section-header {
+  font-size: 16px;
+  font-weight: bolder;
+  padding: 8px 0;
+}
+
+.custom-padding {
+  padding-top: 16px;
+}
+
+.radio-label {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+  display: block;
+  margin-bottom: 8px;
+}
+
+::ng-deep .field-error .mdc-notched-outline__leading,
+::ng-deep .field-error .mdc-notched-outline__notch,
+::ng-deep .field-error .mdc-notched-outline__trailing,
+::ng-deep .field-error .mdc-line-ripple::before,
+::ng-deep .date-error .mdc-notched-outline__leading,
+::ng-deep .date-error .mdc-notched-outline__notch,
+::ng-deep .date-error .mdc-notched-outline__trailing,
+::ng-deep .date-error .mdc-line-ripple::before {
+  border-color: #ba1a1a !important;
+}
+
+::ng-deep .field-error .mat-mdc-floating-label,
+::ng-deep .date-error .mat-mdc-floating-label {
+  color: #ba1a1a !important;
+}
+
+::ng-deep .field-error .mdc-line-ripple::after,
+::ng-deep .date-error .mdc-line-ripple::after {
+  border-bottom-color: #ba1a1a !important;
+}

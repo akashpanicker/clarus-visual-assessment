@@ -1,0 +1,42 @@
+.menu-item {
+  cursor: pointer;
+  padding: 5px 5px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.menu-collapsed {
+  margin-bottom: 12px;
+}
+
+.submenu {
+  margin-left: 5px;
+  font-weight: 600;
+}
+
+.submenu-item {
+  padding: 6px 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.submenu-item:last-child {
+  padding: 5px ;
+}
+
+.submenu-icon {
+  font-size: 20px;
+  padding-top: 10px;
+}
+
+.submenu-item:hover,
+.submenu-item.selected {
+  font-weight: 600;
+  padding-left: 8px;
+}
+.menu-container {
+  margin-bottom: 12px;
+}

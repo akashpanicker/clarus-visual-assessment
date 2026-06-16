@@ -1,0 +1,58 @@
+@if (components?.length) {
+  @for (child of components; track child) {
+  <div [style.marginLeft.px]="level * 10" [style.marginTop.px]="10">
+    <div class="bm-flx-row bm-flx-sb-c" style="width: 100%">
+      
+      @if (isEdit) {
+      <div style="flex: 0 0 40px">
+        <mat-checkbox [(ngModel)]="child.is_selected"></mat-checkbox>
+      </div>
+      }
+
+      <div 
+        style="flex: 1" 
+        [ngClass]="{ 'pointer cl-warn-text': !isEdit }" 
+        (click)="navigateToComponent(child)">
+        {{ child.id }} - {{ child.tag_number }}
+      </div>
+
+      @if (!isEdit) {
+      <div 
+        style="flex: 2" 
+        [ngClass]="{ 'pointer': !isEdit }" 
+        (click)="navigateToComponent(child)">
+        {{ child.description }}
+      </div>
+      }
+
+      @if (isEdit) {
+      <div class=" bm-flx-row bm-flx-sb-c"style="flex: 2">
+        <mat-form-field appearance="outline" class="bm-flx-50  bm-input">
+          <mat-label>New Tag Number</mat-label>
+          <input
+            matInput
+            type="text"
+            [(ngModel)]="child.new_tag_name"
+            placeholder="New Tag Number"
+            [ngClass]="{ 'error-border': child.validationError }" />
+          <mat-error *ngIf="child.validationError">
+            {{ child.validationError }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+      }
+
+    </div>
+
+    @if (child.children && child.children.length && (!isExpandOnSelect || (isExpandOnSelect && child.is_selected))) {
+    <icue-component-tree
+      [components]="child.children"
+      [isEdit]="isEdit"
+      [level]="level + 1"
+      (navigateCallback)="navigateToComponent($event)"
+      [isExpandOnSelect]="isExpandOnSelect">
+    </icue-component-tree>
+    }
+  </div>
+  }
+}

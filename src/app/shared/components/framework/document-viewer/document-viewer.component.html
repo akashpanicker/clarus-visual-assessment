@@ -1,0 +1,26 @@
+<div class="doc-viewer">
+  @switch (mode) {
+    @case ('loading') {
+      <div class="doc-viewer__state">
+        <div class="doc-viewer__spinner"></div>
+        <p>Loading {{ fileName }}&hellip;</p>
+      </div>
+    }
+    @case ('embed') {
+      <iframe class="doc-viewer__frame" [src]="safeUrl" [title]="fileName"></iframe>
+    }
+    @case ('image') {
+      <img class="doc-viewer__image" [src]="safeUrl" [alt]="fileName" />
+    }
+    @case ('download') {
+      <div class="doc-viewer__state">
+        <p>Downloading {{ fileName }}&hellip;</p>
+      </div>
+    }
+    @case ('error') {
+      <div class="doc-viewer__state doc-viewer__state--error">
+        <p>{{ errorMessage }}</p>
+      </div>
+    }
+  }
+</div>

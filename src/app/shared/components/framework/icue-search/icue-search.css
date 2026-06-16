@@ -1,0 +1,22 @@
+.search-btn {
+  background: #0861d9;
+  color: #ffffff !important;
+  height: 32px;
+  width: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.search-btn:hover {
+  background: #0861d9;
+}
+
+.search-btn .material-symbols-outlined {
+  font-size: 18px;
+}

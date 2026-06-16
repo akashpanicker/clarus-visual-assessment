@@ -1,0 +1,189 @@
+<div style="background-color: #fff">
+  <!-- Define the template -->
+  <ng-template #actionElmTemplate>
+    <div class="bm-flx-40">
+      <mat-button-toggle-group name="risk-selection" [hideSingleSelectionIndicator]="true" [(ngModel)]="navIndex" (change)="navChange()">
+        @for (navButton of navButtons; track navButton; let i = $index) {
+          <mat-button-toggle [value]="i">{{ navButton }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="bm-flx-row bm-flx-60" style="gap: 8px">
+      @if (consequenceList && consequenceList.length > 0) {
+        <div>
+          <mat-form-field>
+            <mat-label>{{ 'I18N_RISK_CHART.CONSEQUENCE_TYPE' | translate }}</mat-label>
+            <mat-select [(ngModel)]="selectedConsequence" (selectionChange)="navChange()">
+              @for (item of consequenceList; track item) {
+                <mat-option [value]="item.id">{{ item.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+
+      <div>
+        <mat-form-field>
+          <mat-label>{{ 'I18N_RISK_CHART.COLOR' | translate }}</mat-label>
+
+          <mat-select multiple [(ngModel)]="selectedColor" (selectionChange)="onColorChange()">
+            @for (item of color; track item) {
+              <mat-option [value]="item.id">
+                <div class="color-option"><span class="color-box" [style.background]="item.code"></span> {{ item.name }}</div>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div>
+        <mat-form-field>
+          <mat-label>{{ 'I18N_RISK_CHART.THREAT_NAME' | translate }}</mat-label>
+          <mat-select [(ngModel)]="selectedThreat" (selectionChange)="onThreatChange()">
+            <mat-option [value]="''">{{ 'I18N_RISK_CHART.ALL_THREATS' | translate }}</mat-option>
+            @for (item of threatList; track item) {
+              <mat-option [value]="item.name">
+                {{ item.name }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="bm-flx-row bm-flx-e-c" style="gap: 8px">
+        <div class="bm-flx-row bm-flx-c-c pointer icn-btn" (click)="downloadAsPDF()">
+          <div class="pdf-icn" style="width: 18px; height: 18px" [matTooltip]="'Export as PDF'"></div>
+        </div>
+
+        <button class="icn-btn pointer" matTooltipPosition="above" [matTooltip]="'Threat Type Legend'" (click)="openThreatLegend()">
+          <i class="material-symbols-outlined">info</i>
+        </button>
+        <button class="icn-btn pointer" matTooltipPosition="above" [matTooltip]="'List View'" (click)="goToListView()">
+          <i class="material-symbols-outlined">view_list</i>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Chart -->
+  <ng-template #riskChartTemplate>
+    <div class="scroll-container">
+      <div class="chart-layout">
+        <!-- Actual Matrix Content -->
+        <div class="chart-wrapper">
+          <div class="chart-row" [ngClass]="{ 'chart-popup': data?.sectionId, 'chart-normal': !data?.sectionId }">
+            <div class="y-axis-name" [style.height.px]="(yAxis?.length || 0) * cellHeight">{{ navIndex === 0 ? yAxisLabel : xAxisLabel }}</div>
+            <div class="y-labels" [style.marginTop.px]="yLabelMarginTop" [style.marginRight.px]="yLabelMarginRight">
+              @for (yLabel of yAxis; track yLabel) {
+                <div class="y-label" [style.height.px]="cellHeight">{{ yLabel.name }}</div>
+              }
+            </div>
+
+            <div class="chart-content">
+              <mat-grid-list
+                [cols]="xAxis.length"
+                [style.width.px]="(xAxis?.length || 0) * cellWidth"
+                [style.height.px]="(yAxis?.length || 0) * cellHeight"
+                [rowHeight]="cellHeight + 'px'"
+                gutterSize="0"
+              >
+                @for (yCell of yAxis; track yCell) {
+                  @for (xCell of xAxis; track xCell) {
+                    <mat-grid-tile>
+                      <div class="risk-grid-cell" [style.background]="colorMap?.[yCell.id]?.[xCell.id] || '#fff'">
+                        <div class="marker-container">
+                          @for (marker of markerMap?.[yCell.id]?.[xCell.id]?.threat_list; track marker) {
+                            @if (isMarkerVisible(marker, colorMap[yCell.id][xCell.id])) {
+                              <div class="marker pointer" [style.background]="marker.threat.color" (mouseenter)="markerSelected = marker">
+                                {{ marker.threat.abbreviation }}
+                              </div>
+                            }
+                          }
+                        </div>
+                      </div>
+                    </mat-grid-tile>
+                  }
+                }
+              </mat-grid-list>
+
+              <div class="x-labels" [style.gap.px]="xLabelGap" [style.marginLeft.px]="xLabelMarginLeft">
+                @for (xLabel of xAxis; track xLabel; let i = $index) {
+                  <div [ngStyle]="{ width: '100px' }">{{ xLabel.name }}</div>
+                }
+              </div>
+              <div class="x-label-item" [style.width.px]="cellWidth" [style.height.px]="cellHeight">
+                {{ navIndex === 1 ? yAxisLabel : xAxisLabel }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consequence & Components Details -->
+        <div class="details-panel">
+          @if (markerSelected) {
+            <div class="component">
+              <div class="single-line-edit bold">{{ markerSelected.threat.name }} ({{ markerSelected.threat.abbreviation }})</div>
+              <div class="bm-flx-row">
+                <span [matTooltip]="'I18N_RISK_CHART.CRITICALITY' | translate" class="single-line-edit bold bm-flx-40">{{
+                  'I18N_RISK_CHART.CRITICALITY' | translate
+                }}</span>
+                <span class="bm-flx-row bm-flx"> : {{ markerSelected.driving_risk || markerSelected.grade }}</span>
+              </div>
+              <div class="bm-flx-row bm-flx-sb-c">
+                <span [matTooltip]="'I18N_RISK_CHART.CONSEQUENCE' | translate" class="single-line-edit bold bm-flx-40">{{
+                  'I18N_RISK_CHART.CONSEQUENCE' | translate
+                }}</span>
+                <span class="bm-flx-row bm-flx"> : {{ markerSelected.consequence.name }}</span>
+              </div>
+
+              <div>
+                <div class="single-line-edit bold">{{ 'I18N_RISK_CHART.COMPONENTS' | translate }}</div>
+                @for (compInfo of markerSelected.components; track $index) {
+                  <div class="pointer menu link" [matMenuTriggerFor]="menu">{{ compInfo.id }} - {{ compInfo.tag_number }}</div>
+
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="navigateToComponent(compInfo)">{{ 'I18N_RISK_CHART.COMPONENT' | translate }}</button>
+                    <button mat-menu-item (click)="navigateToRBA(compInfo)">{{ 'I18N_RISK_CHART.RBA_DETAILS' | translate }}</button>
+                  </mat-menu>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  <!-- Chart Over -->
+
+  @if (data?.sectionId) {
+    <div class="popup-container">
+      <div class="popup-header bm-flx-row" style="margin-bottom: 4px">
+        <div class="bm-flx">Chart - {{ selectedConsequenceLabel }}</div>
+        <i class="material-symbols-outlined" (click)="close()">close</i>
+      </div>
+
+      <div class="popup-content">
+        <div class="bm-flx-row bm-flx-s-c" style="height: 55px; gap: 8px">
+          <ng-container *ngTemplateOutlet="actionElmTemplate"></ng-container>
+        </div>
+
+        <ng-container *ngTemplateOutlet="riskChartTemplate"></ng-container>
+      </div>
+    </div>
+  } @else {
+    @if (chartData?.risk_chart && colorMap) {
+      <div class="risk-header bm-flx-row" style="padding: 8px 12px; gap: 8px">
+        <div class="bm-flx-15" style="width: 100px">Chart</div>
+        <ng-container *ngTemplateOutlet="actionElmTemplate"></ng-container>
+      </div>
+      <ng-container *ngTemplateOutlet="riskChartTemplate"></ng-container>
+    } @else {
+      <div class="scroll-container">
+        <div class="bm-flx-row bm-flx-c-c">
+          <span class="bm-flx-row warn-msg"> Note*: Please Perform Risk RBA for Atleast One Component. </span>
+        </div>
+      </div>
+    }
+  }
+</div>

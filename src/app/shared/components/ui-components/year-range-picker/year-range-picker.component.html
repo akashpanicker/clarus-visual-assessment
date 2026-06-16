@@ -1,0 +1,14 @@
+<mat-form-field appearance="outline">
+  <mat-label>{{ yearRangeLabel }}</mat-label>
+
+  <mat-date-range-input [rangePicker]="picker" [min]="minYearDate">
+    <input matStartDate placeholder="Start Year" [(ngModel)]="startYearInput" name="startYearInput" (ngModelChange)="onManualInputChange()" />
+    <input matEndDate placeholder="End Year" [(ngModel)]="endYearInput" name="endYearInput" (ngModelChange)="onManualInputChange()" />
+  </mat-date-range-input>
+
+  <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+
+    <mat-date-range-picker #picker startView="multi-year" [dateClass]="yearRangeClass"
+        (yearSelected)="chosenYearHandler($event, picker)">
+  </mat-date-range-picker>
+</mat-form-field>

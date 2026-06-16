@@ -1,0 +1,72 @@
+@if (levelTree?.length) {
+  @for (levelDetail of levelTree; track levelDetail.id) {
+  <div [style.marginLeft.px]="level * 10" [style.marginTop.px]="10">
+    <div class="bm-flx-row bm-flx-sb-c bm-flx-align-center bm-flx-gap-10">
+
+      @if (isEdit) {
+        @if (level !== 0) {
+        <div class="bm-flx-10">
+          <mat-checkbox [(ngModel)]="levelDetail.is_selected" style="margin-right: 100px"></mat-checkbox>
+        </div>
+        }
+
+        <div class="bm-flx-10" >
+          <label class="bm-label">Name:</label>
+        </div>
+
+        <div class="bm-flx-30"style="display: flex; gap: 16px;">
+          <mat-form-field appearance="outline" class="bm-flx-100 bm-input">
+            <mat-label>EN</mat-label>
+            <input matInput type="text" disabled [(ngModel)]="levelDetail.lang_name_en" placeholder="EN" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="bm-flx-100 bm-input">
+            <mat-label>New EN</mat-label>
+            <input matInput type="text" [(ngModel)]="levelDetail.new_lang_name_en" placeholder="EN" />
+          </mat-form-field>
+        </div>
+
+        <div class="bm-flx-4">
+          <label class="bm-label">Name PT:</label>
+        </div>
+
+        <div class="bm-flx-30"style="display: flex; gap: 16px;">
+          <mat-form-field appearance="outline" class="bm-flx-100 bm-input">
+            <mat-label>PT</mat-label>
+            <input matInput type="text" disabled [(ngModel)]="levelDetail.lang_name_pt" placeholder="PT" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="bm-flx-100 bm-input">
+            <mat-label>New PT</mat-label>
+            <input matInput type="text" [(ngModel)]="levelDetail.new_lang_name_pt" placeholder="PT" />
+          </mat-form-field>
+        </div>
+
+        <mat-error *ngIf="levelDetail.nameValidationError" style="font-size: 12px">
+          {{ levelDetail.nameValidationError }}
+        </mat-error>
+      }
+
+    </div>
+
+    @if (levelDetail.children?.length) {
+      <icue-level-tree
+        [levelTree]="levelDetail.children"
+        [isEdit]="isEdit"
+        [level]="level + 1">
+      </icue-level-tree>
+    }
+
+    @if (levelDetail.is_selected) {
+      @if (levelDetail.components?.length) {
+      <icue-component-tree
+        [components]="levelDetail.components"
+        [isEdit]="isEdit"
+        [level]="level + 1"
+        [isExpandOnSelect]="true">
+      </icue-component-tree>
+      }
+    }
+  </div>
+  }
+}

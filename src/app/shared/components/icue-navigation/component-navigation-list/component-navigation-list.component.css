@@ -1,0 +1,39 @@
+.breadcrumb-component-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.breadcrumb-section {
+  padding: 16px 12px 0 12px;
+}
+
+.no-components {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px;
+  color: #888;
+  font-size: 14px;
+}
+
+.no-components .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.selection-count {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+:host ::ng-deep .bm-table thead th,
+:host ::ng-deep .bm-table tr:first-child th {
+  z-index: 10 !important;
+}
+
+:host ::ng-deep .bm-table tbody td {
+  overflow: hidden;
+}

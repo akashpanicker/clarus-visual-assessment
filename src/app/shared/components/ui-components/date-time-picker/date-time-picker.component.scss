@@ -1,0 +1,23 @@
+.picker-container {
+  background: white;
+  padding: 16px;
+  width: 350px;
+  border-radius: 8px;
+}
+
+.icn-large {
+  font-size: 24px !important;
+  vertical-align: top;
+}
+
+.time-label {
+  font-weight: bold;
+  padding: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  gap: 8px;
+}

@@ -1,0 +1,29 @@
+<div>
+  @for (bc of breadcrumbs; track bc; let last = $last) {
+    <!-- Breadcrumb link -->
+    @if (!last) {
+      <button mat-button [routerLink]="bc.url" class="breadcrumb-button">
+        @if (bc.icon) {
+          <span class="material-symbols-outlined">{{ bc.icon }}</span>
+        }
+        {{ "SUB_TITLE." + bc.label | translate }}
+      </button>
+    }
+    <!-- Separator -->
+    @if (!last) {
+      <span class="breadcrumb-separator">/</span>
+    }
+    <!-- Last breadcrumb (non-link) -->
+    @if (last) {
+      <span class="breadcrumb-last">
+        @if (bc.icon) {
+          <span class="material-symbols-outlined "> {{bc.icon}} </span>
+        }
+        @if (bc.icon) {
+          <span class="breadcrumb-separator">/</span>
+        }
+        {{"SUB_TITLE." + bc.label| translate }}
+      </span>
+    }
+  }
+</div>

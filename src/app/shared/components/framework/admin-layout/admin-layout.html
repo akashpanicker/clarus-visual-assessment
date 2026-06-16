@@ -1,0 +1,87 @@
+<div>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header bm-flx-row bm-flx-sb-sr">
+      <div class="bm-flx-row bm-flx-c-c">
+        <span class="material-symbols-outlined pointer" (click)="isLeftPanel = !isLeftPanel" style="padding: 10px; font-size: 20px !important">
+          menu
+        </span>
+        <div class="twoh-logo"></div>
+
+        <!-- <div class="logo-divider"></div>
+
+        <div class="client-logo">
+          <img src="./logo/bizmetric-logo.png" class="client-logo" alt="Client Logo" />
+        </div> -->
+        <!-- <img [src]="clientLogoUrl"  /> -->
+
+        <div class="bm-flx">
+          @if (icueSession.getAuthError()) {
+            <div class="header-error-message">Access Denied: {{ icueSession.getAuthError() }}</div>
+          }
+          @else if (successMessage) {
+            <div class="header-success-message">{{ successMessage }}</div>
+          }
+          @else if (errorMessage) {
+            <div class="header-error-message">{{ errorMessage }}</div>
+          }
+        </div>
+
+        <!-- Login User -->
+        <div
+          class="bm-flx-row user-header"
+          [matMenuTriggerFor]="subMenu"
+          style="min-width: 100px; max-width: 180px; position: relative; margin-left: 8px; padding: 6px 12px"
+        >
+          @if (icueSession.getIdToken()) {
+            <div class="user-name-wrapper">
+              <div class="user-name">
+                <span class="name-text" [matTooltip]="icueSession.getFirstName() + ' ' + icueSession.getLastName()">
+                  {{ icueSession.getFirstName() }} {{ icueSession.getLastName() }}
+                </span>
+                <span class="user-initials-circle"> {{ userInitials }} </span>
+              </div>
+            </div>
+          }
+          @if (!icueSession.getIdToken()) {
+            <div>
+              <button mat-raised-button (click)="onLoginClick()" style="cursor: pointer">Login</button>
+            </div>
+          }
+          <mat-menu class="user-dropdown" #subMenu="matMenu">
+            <button class="dropdown-btn" mat-menu-item (click)="onSettings()">
+              <i class="material-symbols-outlined font-black" style="padding-right: 4px">settings</i> Settings
+            </button>
+            <button class="dropdown-btn" mat-menu-item (click)="onLogout()">
+              <i class="material-symbols-outlined font-black" style="padding-right: 4px">power_settings_new</i> Logout
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <!-- Left Panel -->
+      @if (isLeftPanel) {
+        <div class="left-panel">
+          <icue-admin-left-panel></icue-admin-left-panel>
+
+          <!-- Footer -->
+          <div class="left-panel-footer">
+            <div class="version">
+              <span class="material-symbols-outlined" style="font-size: 16px !important">verified</span>
+              @if (icueSession.getVersion()) {
+                {{ icueSession.getVersion() }}
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Body -->
+      <div id="main-content" class="main-panel">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+</div>

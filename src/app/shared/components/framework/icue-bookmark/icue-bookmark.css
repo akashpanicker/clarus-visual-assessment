@@ -1,0 +1,8 @@
+.bookmark-toggle {
+  min-width: auto !important;
+}
+
+.bookmark-toggle .mat-button-toggle {
+  min-width: auto;
+  background-color: #0861d9 !important;
+}

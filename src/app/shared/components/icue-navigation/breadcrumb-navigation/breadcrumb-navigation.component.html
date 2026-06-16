@@ -1,0 +1,112 @@
+<nav class="breadcrumb-container">
+  <ul class="breadcrumb-list">
+    @for (item of getFullBreadcrumbPath(); track i; let i = $index) {
+      <li class="breadcrumb-item">
+        @if (!isReadOnly) {
+          <!-- Breadcrumb Label -->
+          <div
+            class="breadcrumb-label"
+            [ngClass]="{
+              completed: isLevelCompleted(i),
+              active: isLevelActive(i),
+              pending: !isLevelCompleted(i),
+              'home-level': item.type === 'home',
+              'component-level': item.type.startsWith('component_') || item.type === 'component_base',
+              'equipment-type': item.type === 'equipment_type',
+              'component-item': item.type === 'component_item',
+              'sub-component': item.type === 'sub_component'
+            }"
+            (click)="onItemClick(item, i)"
+          >
+            <!-- Icons for special levels -->
+            @if (item.type === 'home') {
+              <span class="material-symbols-outlined">home</span>
+            } @else if (item.type === 'component_base') {
+              <span class="material-symbols-outlined">memory</span>
+            }
+
+            {{ item.name }}
+
+            <!-- Level name for hierarchy levels -->
+            @if (getLevelName(i) && item.type === 'level') {
+              <span class="level-name">{{ getLevelName(i) }}</span>
+            }
+          </div>
+
+          <!-- Chevron for hierarchy levels (not for Home or last item) -->
+          @if (item.type === 'level' && getLevelItems(i).length > 0) {
+            <button type="button" class="breadcrumb-chevron" (click)="toggleDropdown(i, $event)">
+              <span class="material-symbols-outlined">{{ dropdownOpenIndex === i ? 'expand_less' : 'chevron_right' }}</span>
+            </button>
+
+            <!-- Regular dropdown -->
+            @if (dropdownOpenIndex === i) {
+              <ul class="breadcrumb-dropdown" (click)="$event.stopPropagation()">
+                @for (option of getLevelItems(i); track option.id) {
+                  <li class="dropdown-option" [ngClass]="{ selected: option.id === item.data?.id }" (click)="onDropdownSelect(i, option)">
+                    {{ option['lang_name_' + lang] }}
+                  </li>
+                }
+              </ul>
+            }
+          }
+
+          <!-- Chevron for Component base -->
+          @if (item.type === 'component_base') {
+            <div class="breadcrumb-component-wrapper">
+              <button type="button" class="breadcrumb-chevron" (click)="toggleComponentDropdown($event)">
+                <span class="material-symbols-outlined">{{ componentDropdownOpen ? 'expand_less' : 'chevron_right' }}</span>
+              </button>
+
+              <!-- Component Dropdown-->
+              @if (componentDropdownOpen) {
+                <icue-breadcrumb-overlay
+                  (close)="componentDropdownOpen = false"
+                  (confirmFilter)="onComponentFilterConfirm()"
+                ></icue-breadcrumb-overlay>
+              }
+            </div>
+          }
+
+          <!-- Chevron for dynamic component levels (equipment_type, component_item) -->
+          @if ((item.type === 'equipment_type' || item.type === 'component_item') && item.hasDropdown) {
+            <button type="button" class="breadcrumb-chevron" (click)="toggleComponentDropdown($event)">
+              <span class="material-symbols-outlined">
+                {{ componentDropdownOpen ? 'expand_less' : 'chevron_right' }}
+              </span>
+            </button>
+          }
+
+          <!-- Readonly chevron for Home -->
+          @if (item.type === 'home') {
+            <span class="breadcrumb-chevron readonly">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </span>
+          }
+        }
+
+        @if (isReadOnly) {
+          <span class="breadcrumb-label readonly">
+            @if (item.type === 'home') {
+              <span class="material-symbols-outlined">home</span>
+            } @else if (item.type === 'component_base') {
+              <span class="material-symbols-outlined">memory</span>
+            }
+
+            {{ item.name }}
+            @if (getLevelName(i) && item.type === 'level') {
+              <span class="level-name">{{ getLevelName(i) }}</span>
+            }
+          </span>
+
+          <!-- Always show chevron as separator if not last item -->
+          @if (i < getFullBreadcrumbPath().length - 1) {
+            <span class="breadcrumb-chevron readonly">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </span>
+          }
+        }
+      </li>
+    }
+  </ul>
+</nav>

@@ -1,0 +1,17 @@
+<div class="popup-container">
+  <div class="popup-header bm-flx-row">
+    <div class="bm-flx">Add Bookmark</div>
+    <i class="material-symbols-outlined" (click)="closePopup()">close</i>
+  </div>
+
+  <div class="popup-content scroll-container">
+    <mat-form-field appearance="outline" style="width: 100%">
+      <mat-label>Bookmark Name</mat-label>
+      <input matInput [(ngModel)]="bookmarkName" placeholder="Enter name" />
+    </mat-form-field>
+  </div>
+
+  <div class="popup-footer">
+    <button mat-raised-button color="primary" (click)="bookMarkScreen()">Save</button>
+  </div>
+</div>

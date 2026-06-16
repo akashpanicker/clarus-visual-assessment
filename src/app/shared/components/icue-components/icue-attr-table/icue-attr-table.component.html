@@ -1,0 +1,236 @@
+@if (tableUiModel) {
+  <bizm-table
+    [bodyTemplate]="bodyTemplate"
+    [headerTemplate]="headerTemplate"
+    [tableUiModel]="tableUiModel"
+    [values]="data"
+    (saveCallback)="saveAttributes()"
+    (translateCallback)="translateAttr()"
+    (insertCallback)="insertLevelCallback($event)"
+  >
+  </bizm-table>
+}
+
+<!-- Header Template -->
+<ng-template #headerTemplate>
+  @if (tableUiModel._isEdit || tableUiModel._isReview) {
+    <th style="width: 50px"></th>
+  }
+  <th bm-field="sort_order" style="width: 100px; text-align: right">Sort Order</th>
+  <th bm-field="id" style="width: 60px">Id</th>
+  <th bm-field="lang_attribute_label_en" style="width: 180px">Field Label (EN)</th>
+  <th bm-field="lang_attribute_label_pt" style="width: 180px">Field Label (PT)</th>
+  <th bm-field="field_type" style="width: 110px">Field Type</th>
+  <th style="width: 200px; text-align: center">Options</th>
+  <th bm-field="section_id" style="width: 180px">Section</th>
+  <th bm-field="field_width" style="width: 100px">Width</th>
+  <th bm-field="is_mandatory" style="width: 80px">Required</th>
+  <th bm-field="is_visible_on_client" style="width: 100px">On Client</th>
+  @if (moduleCode === MODULE_CODE.INVENTORY) {
+    <th bm-field="is_shipping_manifest" style="width: 100px">On Shipping Manifest</th>
+  }
+  @if (moduleCode !== MODULE_CODE.ACTION) {
+    <th bm-field="is_visible_on_report" style="width: 100px">On Report</th>
+  }
+</ng-template>
+
+<!-- Body Template -->
+<ng-template #bodyTemplate let-item="item" let-i="ri" let-isEdit="tableEdit" let-isReview="tableReview">
+  @if (isEdit || isReview) {
+    <td>
+      <i cdkDragHandle class="material-symbols-outlined pointer margin-b-10">reorder</i>
+    </td>
+  }
+
+  <!-- Sort Order (read-only, drag manages) -->
+  @if (!isEdit) {
+    <td style="text-align: right">{{ item.sort_order }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill">
+        <input matInput type="number" [(ngModel)]="item.sort_order" />
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Id -->
+  <td style="text-align: right">{{ item.id }}</td>
+
+  <!-- Label EN -->
+  @if (!isEdit) {
+    <td>{{ item.lang_attribute_label_en }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill">
+        <input matInput [(ngModel)]="item.lang_attribute_label_en" />
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Label PT -->
+  @if (!isEdit) {
+    <td>{{ item.lang_attribute_label_pt }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill">
+        <input matInput [(ngModel)]="item.lang_attribute_label_pt" />
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Field Type (DEFAULT records locked, CUSTOM always editable) -->
+  @if (!isEdit || item.attribute_type === 'DEFAULT') {
+    <td>{{ item.field_type }}</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill" style="width: 100%">
+        <mat-select [(ngModel)]="item.field_type" placeholder="Select">
+          <mat-option value="input">Input</mat-option>
+          <mat-option value="input_number">Input (Number)</mat-option>
+
+          @if (moduleCode === MODULE_CODE.ANOMALY) {
+            <mat-option value="editor">Editor</mat-option>
+          }
+
+          <mat-option value="date">Date</mat-option>
+          <mat-option value="textarea">Textarea</mat-option>
+          <mat-option value="dropdown">Dropdown</mat-option>
+          <mat-option value="checkbox">Checkbox</mat-option>
+          <mat-option value="radio">Radio</mat-option>
+          <mat-option value="document">Document</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Options (inline chips for dropdown/radio) -->
+  <td>
+    @if (item.field_type === 'dropdown' || item.field_type === 'radio') {
+      @if (isEdit) {
+        @if (item.field_type === 'dropdown') {
+          <i class="material-symbols-outlined pointer" (click)="openDropdownConfig(item)">tune</i>
+        } @else {
+          <div class="option-chips">
+            @for (opt of getOptions(item); track $index) {
+              <span class="option-chip">
+                {{ opt }}
+                <i class="material-symbols-outlined remove-btn" (click)="removeOption(item, $index)">close</i>
+              </span>
+            }
+            <input
+              class="add-option-input"
+              placeholder="+ Add"
+              [(ngModel)]="newOptionInput[getOptionKey(item)]"
+              (keydown)="onOptionKeydown($event, item)"
+            />
+          </div>
+        }
+      } @else {
+        @if (item.field_type === 'dropdown') {
+          <i class="material-symbols-outlined pointer" (click)="openDropdownConfig(item)">tune</i>
+        } @else {
+          @if (getOptions(item).length > 0) {
+            <span class="option-chip">{{ getOptions(item)[0] }}</span>
+            @if (getOptions(item).length > 1) {
+              <span class="option-count" [matTooltip]="getOptions(item).join(', ')">+{{ getOptions(item).length - 1 }}</span>
+            }
+          }
+        }
+      }
+    }
+  </td>
+
+  <!-- Section -->
+  @if (!isEdit) {
+    <td>
+      @for (s of sections; track s.id) {
+        @if (s.id === item.section_id) {
+          {{ s.lang_section_label_en }}
+        }
+      }
+    </td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill" style="width: 100%">
+        <mat-select [(ngModel)]="item.section_id" placeholder="Section">
+          <mat-option [value]="null">-- None --</mat-option>
+          @for (s of sections; track s.id) {
+            <mat-option [value]="s.id">{{ s.lang_section_label_en }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Width -->
+  @if (!isEdit) {
+    <td>{{ item.field_width || '25' }}%</td>
+  } @else {
+    <td>
+      <mat-form-field appearance="fill" style="width: 100%">
+        <mat-select [(ngModel)]="item.field_width" placeholder="Width">
+          <mat-option value="25">25%</mat-option>
+          <mat-option value="50">50%</mat-option>
+          <mat-option value="75">75%</mat-option>
+          <mat-option value="100">100%</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </td>
+  }
+
+  <!-- Required -->
+  <td>
+    @if (!isEdit) {
+      @if (item.is_mandatory) {
+        <i class="material-symbols-outlined" style="color: green">check</i>
+      } @else {
+        <span>-</span>
+      }
+    } @else {
+      <mat-checkbox [(ngModel)]="item.is_mandatory" [checked]="item.is_mandatory"> </mat-checkbox>
+    }
+  </td>
+
+  <!-- On Client -->
+  <td>
+    @if (!isEdit) {
+      @if (item.is_visible_on_client) {
+        <i class="material-symbols-outlined" style="color: green">check</i>
+      } @else {
+        <span>-</span>
+      }
+    } @else {
+      <mat-checkbox [(ngModel)]="item.is_visible_on_client" [checked]="item.is_visible_on_client"> </mat-checkbox>
+    }
+  </td>
+
+  <!-- On Shipping Manifest only for Inventory -->
+  @if (moduleCode === MODULE_CODE.INVENTORY) {
+    <td>
+      @if (!isEdit) {
+        @if (item.is_shipping_manifest) {
+          <i class="material-symbols-outlined" style="color: green">check</i>
+        } @else {
+          <span>-</span>
+        }
+      } @else {
+        <mat-checkbox [(ngModel)]="item.is_shipping_manifest" [checked]="item.is_shipping_manifest"> </mat-checkbox>
+      }
+    </td>
+  }
+
+  <!-- On Report (anomaly only) -->
+  @if (moduleCode !== MODULE_CODE.ACTION) {
+    <td>
+      @if (!isEdit) {
+        @if (item.is_visible_on_report) {
+          <i class="material-symbols-outlined" style="color: green">check</i>
+        } @else {
+          <span>-</span>
+        }
+      } @else {
+        <mat-checkbox [(ngModel)]="item.is_visible_on_report" [checked]="item.is_visible_on_report"> </mat-checkbox>
+      }
+    </td>
+  }
+</ng-template>

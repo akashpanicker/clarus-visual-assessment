@@ -1,0 +1,21 @@
+<div style="height: 32px">
+  <mat-button-toggle-group class="bookmark-toggle" name="icueBookMarks" aria-label="icue-book-marks" [hideSingleSelectionIndicator]="true">
+    <mat-button-toggle (change)="bookMarkScreen()"><i class="material-symbols-outlined font-white">bookmark_border</i></mat-button-toggle>
+    <mat-button-toggle [matMenuTriggerFor]="bookMarksMenu"><i class="material-symbols-outlined font-white">keyboard_arrow_down</i></mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+<mat-menu #bookMarksMenu="matMenu">
+  @if (!bookmarks || bookmarks.length === 0) {
+    <button mat-menu-item disabled>No Bookmarks</button>
+  } @else {
+    @for (bm of bookmarks; track bm.id) {
+      <button mat-menu-item>
+        <span class="bm-flx-row bm-flx bm-flx-sb-c">
+          <span (click)="openBookmark(bm)" class="bm-flx-80">{{ bm.bookmark_name }}</span>
+          <span (click)="removeBookmark(bm.id)" class="material-symbols-outlined pointer bm-flx-row bm-flx-end-end">close</span>
+        </span>
+      </button>
+    }
+  }
+</mat-menu>

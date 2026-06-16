@@ -1,0 +1,147 @@
+<div class="app-container">
+  <!-- Header -->
+  <div class="header bm-flx-row bm-flx-sb-sr">
+    <div class="bm-flx bm-flx-row">
+      <div class="twoh-logo"></div>
+
+      <div class="client-logo-wrapper" [class.admin-mode]="isAdmin" [class.hidden]="!isAdmin && !clientLogoUrl"
+        [matTooltip]="isAdmin ? 'Click to upload logo' : ''" (click)="isAdmin ? openLogoUploadDialog() : null">
+        @if (clientLogoUrl) {
+        <img [src]="clientLogoUrl" class="client-logo" alt="Client Logo" />
+        } @else if (isAdmin) {
+        <span class="material-symbols-outlined upload-icon">add_photo_alternate</span>
+        }
+      </div>
+    </div>
+
+    <div class="bm-flx bm-flx-row message-container">
+      @if (icueSession.getAuthError()) {
+      <div class="error">Access Denied:</div>
+      <div class="error-message">{{ icueSession.getAuthError() }}</div>
+      }
+      @else if (successMessage) {
+      <div class="success">Success:</div>
+      <div class="success-message">{{ successMessage }}</div>
+      }
+      @else if (errorMessage) {
+      <div class="error">Error:</div>
+      <div class="error-message">{{ errorMessage }}</div>
+      }
+    </div>
+
+    <!-- Header Utils -->
+    <div class="bm-flx-row bm-flx-e-c" style="gap: 8px">
+      @if (isDigitalStoreRoute && childStateService.digitalStoreCategoryList().length > 0) {
+      <mat-form-field appearance="outline" class="category-dropdown" style="width: 180px; margin-right: 8px;">
+        <mat-select placeholder="Jump to category" (selectionChange)="onCategorySelected($event.value)"
+          hideSingleSelectionIndicator>
+          @for (category of childStateService.digitalStoreCategoryList(); track category) {
+          <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      }
+      <icue-search></icue-search>
+      <icue-bookmark></icue-bookmark>
+    </div>
+
+    <div class="bm-flx-row user-header" [matMenuTriggerFor]="subMenu"
+      style="min-width: 100px; max-width: 180px; position: relative; margin-left: 8px; padding: 6px 12px">
+      @if (icueSession.getIdToken()) {
+      <div class="user-name-wrapper">
+        <div class="user-name">
+          <span class="name-text" [matTooltip]="icueSession.getFirstName() + ' ' + icueSession.getLastName()">{{
+            icueSession.getFirstName() }} {{ icueSession.getLastName() }}</span>
+          <span class="user-initials-circle"> {{ userInitials }} </span>
+        </div>
+      </div>
+      }
+      @if (!icueSession.getIdToken()) {
+      <div>
+        <button mat-raised-button (click)="onLoginClick()" style="cursor: pointer">Login</button>
+      </div>
+      }
+    </div>
+
+    <mat-menu class="user-dropdown" #subMenu="matMenu">
+      <button class="dropdown-btn" mat-menu-item (click)="onSettings()">
+        <i class="material-symbols-outlined font-black" style="padding-right: 4px">settings</i> Settings
+      </button>
+      <button class="dropdown-btn" mat-menu-item (click)="onLogout()">
+        <i class="material-symbols-outlined font-black" style="padding-right: 4px">power_settings_new</i> Logout
+      </button>
+    </mat-menu>
+  </div>
+
+  <!-- Left Panel and Body -->
+  <div id="main-content">
+    @if (isPanelHovered) {
+    <div class="backdrop" (click)="isPanelHovered = false"></div>
+    }
+    <div class="left-panel" (mouseenter)="isPanelHovered = true" (mouseleave)="isPanelHovered = false"
+      [class.expanded]="isPanelHovered">
+      @for (moduleInfo of filteredModules; track moduleInfo.id) {
+      <div class="panel-item bm-flx-row" [class.expanded]="isPanelHovered" (click)="navigate(moduleInfo)"
+        [ngClass]="{ 'module-selected': moduleSelected === moduleInfo }">
+        @if (isLeftPanelImage) {
+        @if (moduleInfo.module_icon) {
+        <img [src]="moduleInfo.module_icon" class="custom-avatar avatar-icon" />
+        } @else {
+        <span class="material-symbols-outlined custom-avatar avatar-icon">{{ moduleInfo.mat_icon }}</span>
+        }
+        }
+        @if (!isLeftPanelImage) {
+        <div class="custom-avatar" [ngClass]="{ 'module-selected': moduleSelected === moduleInfo }">{{
+          moduleInfo.short_code }}</div>
+        }
+        @if (isPanelHovered) {
+        <div style="padding-left: 8px">{{ moduleInfo['lang_module_' + currentLang] }}</div>
+        }
+      </div>
+      }
+    </div>
+
+    <div class="router-container">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Chatbot Icon -->
+@if (isChatbotEnabled) {
+<button mat-fab class="chatbot-fab" (click)="openChatbotOverlay()" aria-label="Open Chat">
+  <div class="chat-icn"></div>
+</button>
+}
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-left">
+    <div class="toggle-text" (click)="isLeftPanelImage = !isLeftPanelImage">{{ isLeftPanelImage ? ' Ag' : ' Icon' }}
+    </div>
+    <select class="module-select" [(ngModel)]="currentLang" (ngModelChange)="changeI18n($event)">
+      @for (lang of languages; track lang) {
+      <option [value]="lang.value">{{ lang.label }}</option>
+      }
+    </select>
+    @if (isAdminToggleEnabled) {
+    <div class="admin-toggle" (click)="toggleAdmin()">Admin {{ isAdmin ? 'ON' : 'OFF' }}</div>
+    }
+  </div>
+
+  <div class="footer-center"></div>
+
+  <div class="footer-right">
+    @if (isDigitalStoreEnabled) {
+    <button class="store-button" (click)="goToDigitalAppStore()">2H Digital Store</button>
+    }
+    <a class="website-link" href="https://www.2hOffshore.com" target="_blank"
+      rel="noopener noreferrer">www.2hOffshore.com</a>
+
+    <span class="version"><span class="material-symbols-outlined" style="font-size: 16px !important">verified</span>
+      @if (icueSession.getVersion()) {
+      {{ icueSession.getVersion() }}
+      }
+    </span>
+  </div>
+</div>

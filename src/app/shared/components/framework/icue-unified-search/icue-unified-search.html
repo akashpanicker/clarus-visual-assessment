@@ -1,0 +1,121 @@
+<div class="unified-search-container">
+  <!-- Header with Toggle -->
+  <div class="popup-header bm-flx-row bm-flx-sb-c">
+    <div class="bm-flx-90">
+      <!-- Toggle Buttons -->
+      <mat-button-toggle-group name="searchTabs" [value]="activeTab" [hideSingleSelectionIndicator]="true" (change)="onTabChange($event.value)">
+        @for (tab of SEARCH_TABS; track tab.key) {
+          <mat-button-toggle [value]="tab.key">
+            {{ tab.label }}
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+    <div>
+      <span>
+        <i class="material-symbols-outlined pointer" (click)="closePopup()">close</i>
+      </span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="search-content">
+    <!-- Component Search -->
+    @if (activeTab === 'COMPONENT') {
+      <div class="search-results">
+        @if (isLoadingComponents) {
+          <div class="loading-indicator">
+            <span class="material-symbols-outlined rotating">progress_activity</span>
+            Loading components...
+          </div>
+        } @else if (componentSearchResults.length > 0) {
+          <bizm-table
+            [tableUiModel]="componentTableUiModel"
+            [values]="componentSearchResults"
+            [headerTemplate]="componentHeaderTemplate"
+            [bodyTemplate]="componentBodyTemplate"
+          >
+          </bizm-table>
+        } @else {
+          <div class="no-results">
+            <span class="material-symbols-outlined">info</span>
+            No components found
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Document Search -->
+    @if (activeTab === 'DOCUMENT') {
+      <div class="search-results">
+        @if (isLoadingDocuments) {
+          <div class="loading-indicator">
+            <span class="material-symbols-outlined rotating">progress_activity</span>
+            Loading documents...
+          </div>
+        } @else if (documents.length > 0) {
+          <bizm-table
+            [tableUiModel]="documentTableUiModel"
+            [values]="documents"
+            [headerTemplate]="documentHeaderTemplate"
+            [bodyTemplate]="documentBodyTemplate"
+          >
+          </bizm-table>
+        } @else {
+          <div class="no-results">
+            <span class="material-symbols-outlined">info</span>
+            No documents found
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Component Search Table Templates -->
+<ng-template #componentHeaderTemplate>
+  @for (level of mainLevels; track level) {
+    <th style="max-width: 150px" [bm-field]="level.lang_level_name_en">
+      {{ level[`lang_level_name_${lang}`] }}
+    </th>
+  }
+  <th bm-field="tag_number">{{ 'I18N_LIST_VIEW.TAG_NUMBER' | translate }}</th>
+</ng-template>
+
+<ng-template #componentBodyTemplate let-item="item">
+  @for (level of mainLevels; track level) {
+    <td>
+      {{ item[level.lang_level_name_en] || '-' }}
+    </td>
+  }
+  <td (click)="onTagClick(item)" class="link underline">
+    {{ item.tag_number || '-' }}
+  </td>
+</ng-template>
+
+<!-- Document Search Table Templates -->
+<ng-template #documentHeaderTemplate>
+  <th bm-field="id" style="width: 80px">{{ 'I18N_DOCUMENT.DOCUMENT_ID' | translate }}</th>
+  <th bm-field="document_number" style="width: 150px">{{ 'I18N_DOCUMENT.DOCUMENT_NUMBER' | translate }}</th>
+  <th bm-field="name">{{ 'I18N_DOCUMENT.NAME' | translate }}</th>
+</ng-template>
+
+<ng-template #documentBodyTemplate let-item="item">
+  <td>{{ item.id }}</td>
+  <td>{{ item.document_number }}</td>
+  <td>
+    @if (item.type === 'file') {
+      <a (click)="openDocument(item)" href="javascript:void(0)" class="doc-link">
+        <span class="material-symbols-outlined doc-icon">{{ item.file_icon }}</span>
+        {{ item.name }}
+      </a>
+    } @else if (item.type === 'external_link') {
+      <a [href]="item.file_path" target="_blank" class="doc-link">
+        <span class="material-symbols-outlined doc-icon">open_in_new</span>
+        {{ item.file_path }}
+      </a>
+    } @else {
+      {{ item.name || '-' }}
+    }
+  </td>
+</ng-template>

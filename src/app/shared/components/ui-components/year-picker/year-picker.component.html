@@ -1,0 +1,12 @@
+<mat-card class="year-popup-card">
+  <div class="bm-flx-row bm-flx-sb-c">
+    <div class="picker-label">
+      {{ pickerLabel }}
+    </div>
+
+    <span class="material-symbols-outlined pointer" (click)="clearRange()"> clear_all </span>
+  </div>
+
+  <mat-calendar startView="multi-year" (yearSelected)="onYearSelected($event)" [dateClass]="yearRangeClass" (viewChanged)="forceMultiYear($event)">
+  </mat-calendar>
+</mat-card>

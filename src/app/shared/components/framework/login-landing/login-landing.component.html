@@ -1,0 +1,33 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="logo/2h_logo.png" alt="iCUE" class="login-logo" />
+    </div>
+
+    <h1 class="login-title">Sign in to iCUE</h1>
+    <p class="login-subtitle">Choose how you'd like to continue.</p>
+
+    <div class="login-actions">
+      <button type="button" class="login-btn login-btn--microsoft" (click)="loginWithAzure()" [disabled]="busy">
+        <svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true">
+          <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+          <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+          <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+          <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+        </svg>
+        <span>{{ busy ? 'Opening Microsoft sign-in…' : 'Sign in with Microsoft' }}</span>
+      </button>
+
+      <div class="login-divider"><span>or</span></div>
+
+      <button type="button" class="login-btn login-btn--otp" (click)="loginWithOtp()" [disabled]="busy">
+        <mat-icon>mail_outline</mat-icon>
+        <span>Sign in with Email OTP</span>
+      </button>
+    </div>
+
+    <p class="login-hint">
+      External users invited by your project admin should choose <b>Email OTP</b>.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+<div class="breadcrumb-component-list">
+  <!-- Breadcrumb Navigation -->
+  <div class="breadcrumb-section">
+    <icue-breadcrumb-navigation
+      [hasHomeLevel]="hasHomeLevel"
+      [hasComponentLevel]="true"
+      [isReadOnly]="isReadOnly"
+      (breadcrumbCallback)="onBreadcrumbChange()"
+      (breadcrumbComponentCallback)="onBreadcrumbChange()"
+    ></icue-breadcrumb-navigation>
+  </div>
+
+  <!-- Component Table -->
+  @if (tableUiModel && components.length > 0) {
+    <bizm-table [tableUiModel]="tableUiModel" [headerTemplate]="headerTemplate" [bodyTemplate]="bodyTemplate" [values]="components"></bizm-table>
+  }
+
+  @if (components.length === 0) {
+    <div class="no-components">
+      <span class="material-symbols-outlined">info</span>
+      Select a level to view components
+    </div>
+  }
+</div>
+
+<ng-template #headerTemplate>
+  <th bm-field="id" style="width: 100px; text-align: left">Component Id</th>
+  <th bm-field="levelName" style="width: 250px; text-align: left">Level Name</th>
+  <th bm-field="equipmentType" style="width: 200px; text-align: left">Equipment Types</th>
+  <th bm-field="parent" style="width: 200px; text-align: left">Parent Component</th>
+  <th bm-field="subComponent" style="width: 200px; text-align: left">Component</th>
+  <th style="width: 120px; text-align: left">
+    <mat-checkbox [(ngModel)]="allSelected" (change)="updateSelection($event)"></mat-checkbox>
+    <span class="selection-count">{{ selectedCount }} selected</span>
+  </th>
+</ng-template>
+
+<ng-template #bodyTemplate let-item="item">
+  <td style="text-align: left">{{ item.id }}</td>
+  <td style="text-align: left">{{ item.levelName }}</td>
+  <td style="text-align: left">{{ item.equipmentType }}</td>
+  <td style="text-align: left">{{ item.parent }}</td>
+  <td style="text-align: left">{{ item.subComponent }}</td>
+  <td style="text-align: left">
+    <mat-checkbox [(ngModel)]="item.selected" (change)="updateSelection($event, item)"></mat-checkbox>
+  </td>
+</ng-template>
