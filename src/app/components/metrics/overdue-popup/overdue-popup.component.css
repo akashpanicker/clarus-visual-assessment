@@ -1,0 +1,12 @@
+:host {
+  display: contents;
+}
+
+/* Toolbar state fade (pagination <-> selection) */
+.fade-in {
+  animation: fade-in 150ms ease-out;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

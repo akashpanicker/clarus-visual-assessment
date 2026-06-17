@@ -5,6 +5,7 @@ import { ComparisonViewComponent } from './components/comparison-view.component'
 import { AlertCenterComponent } from './components/alert-center/alert-center.component';
 import { ActionComponent } from './components/action/action.component';
 import { ActionDetailComponent } from './components/action-detail/action-detail.component';
+import { MetricsComponent } from './components/metrics/metrics.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'gallery', pathMatch: 'full' },
@@ -13,5 +14,6 @@ export const routes: Routes = [
   { path: 'comparison', component: ComparisonViewComponent },
   { path: 'alerts', component: AlertCenterComponent },
   { path: 'action', component: ActionComponent },
-  { path: 'action-detail/:id', component: ActionDetailComponent }
+  { path: 'action-detail/:id', component: ActionDetailComponent },
+  { path: 'metrics', component: MetricsComponent }
 ];

@@ -41,7 +41,7 @@ interface Breadcrumb {
 export class AppComponent {
   userName = 'Akash Panicker';
   userInitials = 'AP';
-  currentScreen: 'gallery' | 'timeline' | 'comparison' | 'alerts' | 'action' | 'action-detail' = 'gallery';
+  currentScreen: 'gallery' | 'timeline' | 'comparison' | 'alerts' | 'action' | 'action-detail' | 'metrics' = 'gallery';
   selectedSubLocation: string = '';
 
   sidebarItems = [
@@ -51,7 +51,7 @@ export class AppComponent {
     { icon: 'document', label: "Document", active: false, route: '' },
     { icon: 'inspection', label: "Inspection", active: false, route: '' },
     { icon: 'kpi', label: "KPI", active: false, route: '' },
-    { icon: 'metrics', label: "Metrics", active: false, route: '' },
+    { icon: 'metrics', label: "Metrics", active: false, route: '/metrics' },
     { icon: 'inventory', label: "Inventory", active: false, route: '' },
     { icon: 'subsea', label: "Subsea", active: false, route: '' },
     { icon: 'camera', label: "Visual Assessment", active: true, route: '/gallery' },
@@ -68,6 +68,9 @@ export class AppComponent {
 
       if (url.includes('/alerts')) {
         this.currentScreen = 'alerts';
+        this.selectedSubLocation = '';
+      } else if (url.includes('/metrics')) {
+        this.currentScreen = 'metrics';
         this.selectedSubLocation = '';
       } else if (url.includes('/action-detail')) {
         this.currentScreen = 'action-detail';
@@ -112,6 +115,8 @@ export class AppComponent {
     this.sidebarItems.forEach(item => {
       if (item.route === '/alerts') {
         item.active = this.currentScreen === 'alerts';
+      } else if (item.route === '/metrics') {
+        item.active = this.currentScreen === 'metrics';
       } else if (item.route === '/action') {
         item.active = this.currentScreen === 'action' || this.currentScreen === 'action-detail';
       } else if (item.route === '/gallery') {
@@ -139,7 +144,7 @@ export class AppComponent {
       return;
     }
 
-    if (this.currentScreen === 'action' || this.currentScreen === 'action-detail') {
+    if (this.currentScreen === 'action' || this.currentScreen === 'action-detail' || this.currentScreen === 'metrics') {
       this.breadcrumbs = [
         {
           label: "Gulf of Mexico",

@@ -1,0 +1,226 @@
+<!-- ══════════ PAGE HEADER ══════════ -->
+<div class="shrink-0 flex items-end justify-between gap-4 px-5 py-3 bg-white border-b border-[#dfdfdf]">
+  <div>
+    <h1 class="text-[20px] font-semibold text-[#0a2440] mb-2">Metrics</h1>
+    <div class="inline-flex rounded-[6px] border border-[#dee2e6] overflow-hidden">
+      <button class="px-4 py-1.5 text-[13px] font-semibold bg-[#0861D9] text-white">Default Dashboard</button>
+      <button class="px-4 py-1.5 text-[13px] font-semibold bg-white text-[#6c757d] hover:bg-gray-50 border-l border-[#dee2e6]">Custom</button>
+      <button class="px-4 py-1.5 text-[13px] font-semibold bg-white text-[#6c757d] hover:bg-gray-50 border-l border-[#dee2e6]">Settings</button>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <button class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] text-white text-[13px] font-semibold shadow-sm">
+      <lucide-icon name="bar-chart-3" [size]="16"></lucide-icon> Chart View
+    </button>
+    <button class="flex items-center gap-2 px-4 py-2 rounded-[6px] border border-[#0861D9] text-[#0861D9] text-[13px] font-semibold hover:bg-[#e6effb]">
+      <lucide-icon name="layers" [size]="16"></lucide-icon> 3D Visualization
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ BODY: INNER SIDEBAR + MAIN ══════════ -->
+<div class="flex-1 flex overflow-hidden">
+  <!-- ── Inner filter sidebar ── -->
+  <aside class="w-[260px] shrink-0 bg-white border-r border-[#dfdfdf] overflow-y-auto px-4 py-4 text-[13px]">
+    <div class="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#9ca3af] mb-3">Filter</div>
+
+    <label class="flex items-center justify-between pb-2 mb-3 border-b border-[#f1f3f5] cursor-pointer">
+      <span class="flex items-center gap-2 font-semibold text-[#0861D9]">
+        <input type="checkbox" checked class="w-4 h-4 accent-[#0861D9]"> Default Dashboard
+      </span>
+      <lucide-icon name="chevron-up" [size]="16" class="text-[#0861D9]"></lucide-icon>
+    </label>
+
+    <!-- Action -->
+    <div class="mb-4">
+      <label class="flex items-center gap-2 font-semibold text-[#0a2440] mb-2 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 accent-[#0861D9]"> Action
+      </label>
+      <div class="pl-6 flex flex-col gap-2 text-[#505258]">
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="action" checked class="w-4 h-4 accent-[#0861D9]"> By Status</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="action" class="w-4 h-4 accent-[#0861D9]"> By Due Date</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="action" class="w-4 h-4 accent-[#0861D9]"> By Hub</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="action" class="w-4 h-4 accent-[#0861D9]"> By All Region</label>
+        <button class="mt-1 self-start inline-flex items-center gap-1 px-3 py-0.5 text-[12px] text-[#0861D9] border border-[#cecece] rounded-full">All <lucide-icon name="chevron-right" [size]="12"></lucide-icon></button>
+      </div>
+    </div>
+
+    <!-- Anomaly -->
+    <div class="mb-4">
+      <label class="flex items-center gap-2 font-semibold text-[#0a2440] mb-2 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 accent-[#0861D9]"> Anomaly
+      </label>
+      <div class="pl-6 flex flex-col gap-2 text-[#505258]">
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" class="w-4 h-4 accent-[#0861D9]"> By Date</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" class="w-4 h-4 accent-[#0861D9]"> By Hub</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" class="w-4 h-4 accent-[#0861D9]"> By Equipment</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" class="w-4 h-4 accent-[#0861D9]"> By Defect Grade</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" checked class="w-4 h-4 accent-[#0861D9]"> By Priority</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="anomaly" class="w-4 h-4 accent-[#0861D9]"> By All Region</label>
+        <button class="mt-1 self-start inline-flex items-center gap-1 px-3 py-0.5 text-[12px] text-[#0861D9] border border-[#cecece] rounded-full">All <lucide-icon name="chevron-right" [size]="12"></lucide-icon></button>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div>
+      <label class="flex items-center gap-2 font-semibold text-[#0a2440] mb-2 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 accent-[#0861D9]"> KPI
+      </label>
+      <div class="pl-6 flex flex-col gap-2 text-[#505258]">
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kpi" checked class="w-4 h-4 accent-[#0861D9]"> By Status</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kpi" class="w-4 h-4 accent-[#0861D9]"> By Priority</label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main dashboard ── -->
+  <div class="flex-1 flex flex-col overflow-hidden bg-[#f8f9fa]">
+    <div class="shrink-0 px-6 pt-3 bg-[#f8f9fa]">
+      <h2 class="text-[18px] font-semibold text-[#0861D9] text-center">Gulf of Mexico</h2>
+    </div>
+    <div class="shrink-0 flex items-center justify-between px-6 py-2 bg-[#f8f9fa]">
+      <h3 class="text-[16px] font-semibold text-[#0a2440]">Metrics Dashboard</h3>
+      <div class="flex items-center gap-3">
+        <button class="p-1.5 text-[#6c757d] hover:bg-gray-100 rounded"><lucide-icon name="list" [size]="18"></lucide-icon></button>
+        <button class="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#0861D9] text-white text-[13px] font-semibold shadow-sm">
+          <lucide-icon name="rotate-ccw" [size]="15"></lucide-icon> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Chart grid -->
+    <div class="flex-1 overflow-y-auto px-6 pb-6">
+      <div class="grid grid-cols-2 gap-5">
+
+        <!-- CHART 1: Action By Status -->
+        <div class="bg-white border border-[#dee2e6] rounded-[8px] p-4 h-[340px] flex flex-col">
+          <div class="relative flex items-center justify-center mb-3">
+            <h4 class="text-[14px] font-semibold text-[#0a2440]">Action By Status</h4>
+            <lucide-icon name="list" [size]="16" class="absolute right-0 text-[#9ca3af]"></lucide-icon>
+          </div>
+          <div class="flex-1 flex flex-col min-h-0">
+            <div class="flex flex-1 min-h-0">
+              <div class="flex flex-col justify-between items-end w-7 pr-1.5 py-0.5 text-[10px] text-[#9ca3af]">
+                <span *ngFor="let t of ticks1">{{ t }}</span>
+              </div>
+              <div class="flex-1 flex items-end justify-around gap-4 border-l border-b border-[#e5e7eb] px-3 pt-1">
+                <div *ngFor="let b of bars1" class="flex-1 max-w-[56px] h-full flex items-end">
+                  <div
+                    [style.height.%]="pct(b.value, max1)"
+                    [style.background]="b.color"
+                    [class.cursor-pointer]="b.clickable"
+                    [class.hover:brightness-90]="b.clickable"
+                    (click)="b.clickable && (showModal = true)"
+                    class="w-full rounded-t-[2px]"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex pl-7 mt-1">
+              <div class="flex-1 flex justify-around gap-4 px-3">
+                <span *ngFor="let b of bars1" class="flex-1 max-w-[56px] text-center text-[10px] text-[#6c757d] leading-tight">{{ b.label }}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pl-7 mt-1">
+              <span class="text-[11px] text-[#6c757d] mx-auto">Status</span>
+              <span class="flex items-center gap-1.5 text-[11px] text-[#6c757d]"><span class="w-2 h-2 rounded-full bg-[#9ca3af]"></span> Count</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART 2: Anomaly By Priority -->
+        <div class="bg-white border border-[#dee2e6] rounded-[8px] p-4 h-[340px] flex flex-col">
+          <div class="relative flex items-center justify-center mb-3">
+            <h4 class="text-[14px] font-semibold text-[#0a2440]">Anomaly By Priority</h4>
+            <lucide-icon name="list" [size]="16" class="absolute right-0 text-[#9ca3af]"></lucide-icon>
+          </div>
+          <div class="flex-1 flex min-h-0 gap-3">
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex flex-1 min-h-0">
+                <div class="flex flex-col justify-between items-end w-5 pr-1.5 py-0.5 text-[10px] text-[#9ca3af]">
+                  <span *ngFor="let t of ticks2">{{ t }}</span>
+                </div>
+                <div class="flex-1 flex items-end justify-around gap-6 border-l border-b border-[#e5e7eb] px-4 pt-1">
+                  <div *ngFor="let b of bars2" class="flex-1 max-w-[70px] h-full flex items-end">
+                    <div [style.height.%]="pct(b.value, max2)" [style.background]="b.color" class="w-full rounded-t-[2px]"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex pl-5 mt-1">
+                <div class="flex-1 flex justify-around gap-6 px-4">
+                  <span *ngFor="let b of bars2" class="flex-1 max-w-[70px] text-center text-[11px] text-[#6c757d]">{{ b.label }}</span>
+                </div>
+              </div>
+              <div class="text-center text-[11px] text-[#6c757d] mt-1 pl-5">Priority Level</div>
+            </div>
+            <div class="flex flex-col justify-center gap-2.5 text-[12px] text-[#6c757d]">
+              <span *ngFor="let b of bars2" class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" [style.background]="b.color"></span> {{ b.label }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART 3: KPI By Status (pie) -->
+        <div class="bg-white border border-[#dee2e6] rounded-[8px] p-4 h-[340px] flex flex-col">
+          <div class="relative flex items-center justify-center mb-3">
+            <h4 class="text-[14px] font-semibold text-[#0a2440]">KPI By Status</h4>
+            <lucide-icon name="list" [size]="16" class="absolute right-0 text-[#9ca3af]"></lucide-icon>
+          </div>
+          <div class="flex-1 flex items-center justify-center gap-8 min-h-0">
+            <div class="relative w-[190px] h-[190px] shrink-0">
+              <div class="w-full h-full rounded-full" [style.background]="pieGradient"></div>
+              <span class="absolute -top-1 left-2 text-[11px] font-semibold text-[#0a2440]">Amber: 12.5 %</span>
+              <span class="absolute -top-1 right-0 text-[11px] font-semibold text-[#0a2440]">Red: 9.4 %</span>
+            </div>
+            <div class="flex flex-col gap-2.5 text-[12px] text-[#6c757d]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Red</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Green</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> Amber</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART 4: Risk Assessment By Equipment -->
+        <div class="bg-white border border-[#dee2e6] rounded-[8px] p-4 h-[340px] flex flex-col">
+          <div class="relative flex items-center justify-center mb-3">
+            <h4 class="text-[14px] font-semibold text-[#0a2440]">Risk Assessment By Equipment</h4>
+            <lucide-icon name="list" [size]="16" class="absolute right-0 text-[#9ca3af]"></lucide-icon>
+          </div>
+          <div class="flex-1 flex min-h-0 gap-3">
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex flex-1 min-h-0">
+                <div class="flex flex-col justify-between items-end w-7 pr-1.5 py-0.5 text-[10px] text-[#9ca3af]">
+                  <span *ngFor="let t of ticks4">{{ t }}</span>
+                </div>
+                <div class="flex-1 flex items-end justify-around gap-2 border-l border-b border-[#e5e7eb] px-2 pt-1">
+                  <div *ngFor="let g of risk" class="flex-1 max-w-[46px] h-full flex items-end justify-center gap-[2px]">
+                    <div [style.height.%]="pct(g.green, max4)" class="w-1.5 rounded-t-[1px] bg-[#10B981]"></div>
+                    <div [style.height.%]="pct(g.yellow, max4)" class="w-1.5 rounded-t-[1px] bg-[#F59E0B]"></div>
+                    <div [style.height.%]="pct(g.red, max4)" class="w-1.5 rounded-t-[1px] bg-[#EF4444]"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex pl-7 mt-1">
+                <div class="flex-1 flex justify-around gap-2 px-2">
+                  <span *ngFor="let g of risk" class="flex-1 max-w-[46px] text-center text-[9px] text-[#6c757d] leading-tight">{{ g.name }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col justify-center gap-2.5 text-[12px] text-[#6c757d]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Green</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> Yellow</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Red</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ OVERDUE POPUP (with bulk-alert) ══════════ -->
+<app-overdue-popup
+  [isOpen]="showModal"
+  [rows]="rows"
+  (closed)="showModal = false">
+</app-overdue-popup>

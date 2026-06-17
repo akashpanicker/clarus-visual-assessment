@@ -1,0 +1,112 @@
+<div *ngIf="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/40" (click)="close()"></div>
+
+  <div class="relative z-10 w-[800px] max-w-full max-h-[70vh] bg-white rounded-[6px] shadow-[0_24px_48px_rgba(0,0,0,0.2)] flex flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[#dfdfdf]">
+      <h3 class="text-[16px] font-semibold text-[#0a2440]">ACTION - Overdue [Count: 22]</h3>
+      <button (click)="close()" class="p-1 text-[#505258] hover:bg-gray-100 rounded">
+        <lucide-icon name="x" [size]="18"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Toolbar (pagination OR selection) -->
+    <div class="shrink-0 border-b border-[#dfdfdf]">
+      <!-- Pagination toolbar -->
+      <div *ngIf="!hasSelection"
+        class="fade-in flex items-center justify-between px-4 py-2 bg-[#f8f9fa] text-[12px] text-[#6c757d]">
+        <span>Page: 1/1&nbsp;&nbsp;Records: 1 to 22/22</span>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1">
+            <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevrons-left" [size]="14"></lucide-icon></button>
+            <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevron-left" [size]="14"></lucide-icon></button>
+            <span class="px-2 py-0.5 bg-[#0861D9] text-white rounded text-[12px] font-semibold">1</span>
+            <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevron-right" [size]="14"></lucide-icon></button>
+            <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevrons-right" [size]="14"></lucide-icon></button>
+          </div>
+          <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="filter" [size]="14"></lucide-icon></button>
+          <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="maximize" [size]="14"></lucide-icon></button>
+        </div>
+      </div>
+
+      <!-- Selection toolbar -->
+      <div *ngIf="hasSelection"
+        class="fade-in flex items-center justify-between px-4 py-2 bg-[#EFF6FF]">
+        <div class="flex items-center gap-2 text-[14px] font-semibold text-[#0a2440]">
+          <lucide-icon name="check-circle" [size]="16" class="text-[#0861D9]"></lucide-icon>
+          {{ selectionCount }} item{{ selectionCount === 1 ? '' : 's' }} selected
+        </div>
+        <div class="flex items-center gap-4">
+          <button (click)="clearSelection()" class="text-[13px] font-semibold text-[#6c757d] hover:text-[#0a2440] transition-colors">Clear Selection</button>
+          <button (click)="openBulkAlert()"
+            class="flex items-center gap-2 px-4 py-1.5 rounded-[6px] bg-[#0861D9] hover:bg-[#0654c2] text-white text-[13px] font-semibold transition-colors shadow-sm">
+            <lucide-icon name="bell" [size]="15"></lucide-icon>
+            Alert Selected ({{ selectionCount }})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="flex-1 overflow-y-auto">
+      <table class="w-full border-collapse text-[13px]">
+        <thead class="sticky top-0">
+          <tr class="bg-[#eef2f7] text-left text-[#0a2440]">
+            <th class="w-10 px-3 py-2 border-b border-[#dfdfdf]">
+              <input type="checkbox" [checked]="allSelected" [indeterminate]="someSelected" (change)="toggleAll()"
+                class="w-4 h-4 rounded accent-[#0861D9] cursor-pointer align-middle">
+            </th>
+            <th class="px-3 py-2 font-semibold border-b border-[#dfdfdf]">Action ID</th>
+            <th class="px-3 py-2 font-semibold border-b border-[#dfdfdf]">Level Name</th>
+            <th class="px-3 py-2 font-semibold border-b border-[#dfdfdf]">Action Number</th>
+            <th class="px-3 py-2 font-semibold border-b border-[#dfdfdf]">Status</th>
+            <th class="px-3 py-2 font-semibold border-b border-[#dfdfdf]">Source</th>
+          </tr>
+          <tr class="bg-white">
+            <th class="px-3 py-1.5 border-b border-[#dfdfdf]"></th>
+            <th class="px-3 py-1.5 border-b border-[#dfdfdf]" *ngFor="let c of [1,2,3,4,5]">
+              <input class="w-full border border-[#dfdfdf] rounded px-2 py-1 text-[12px] font-normal outline-none focus:border-[#0861D9]" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rows" (click)="toggleRow(r.id)"
+            class="cursor-pointer border-b border-[#f1f3f5] transition-colors"
+            [ngClass]="isSelected(r.id) ? 'bg-[#EFF6FF]' : 'hover:bg-[#f9fbfd]'">
+            <td class="px-3 py-2">
+              <input type="checkbox" [checked]="isSelected(r.id)" (change)="toggleRow(r.id)" (click)="$event.stopPropagation()"
+                class="w-4 h-4 rounded accent-[#0861D9] cursor-pointer align-middle">
+            </td>
+            <td class="px-3 py-2 text-[#0a2440]">{{ r.id }}</td>
+            <td class="px-3 py-2 text-[#0a2440]">{{ r.level }}</td>
+            <td class="px-3 py-2"></td>
+            <td class="px-3 py-2">
+              <span class="inline-block px-2.5 py-1 rounded-[4px] bg-[#FEE2E2] text-[#DC2626] text-[12px] font-medium">{{ r.status }}</span>
+            </td>
+            <td class="px-3 py-2 text-[#0861D9] cursor-pointer hover:underline">{{ r.source }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="shrink-0 flex items-center justify-between px-4 py-2 border-t border-[#dfdfdf] text-[12px] text-[#6c757d]">
+      <span>Page: 1/1&nbsp;&nbsp;Records: 1 to 22/22</span>
+      <div class="flex items-center gap-1">
+        <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevrons-left" [size]="14"></lucide-icon></button>
+        <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevron-left" [size]="14"></lucide-icon></button>
+        <span class="px-2 py-0.5 bg-[#0861D9] text-white rounded text-[12px] font-semibold">1</span>
+        <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevron-right" [size]="14"></lucide-icon></button>
+        <button class="p-1 hover:bg-gray-200 rounded"><lucide-icon name="chevrons-right" [size]="14"></lucide-icon></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Alert Modal (stacked) -->
+  <app-bulk-alert-modal
+    [isOpen]="showBulkAlertModal"
+    [selectedItems]="selectedItems"
+    (alertSent)="onAlertSent($event)"
+    (closed)="onBulkClosed()">
+  </app-bulk-alert-modal>
+</div>
